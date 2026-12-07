@@ -61,7 +61,8 @@ def build_all_data_pages() -> str:
     # The history directory is the source of truth for positive-day history.
     # all_machines may be missing a date even when its history CSV is present.
     rows_by_day: dict[str, list[dict[str, str]]] = {}
-    positive_history: dict[tuple[str, str], list[tuple[str, int]]] = {}
+    positive_history: dict[tuple[str, str], dict[str, int]] = {}
+    full_data_days: set[str] = set()
 
     for path in sorted(HISTORY_DIR.glob("????-??-??.csv")):
         day = path.stem
@@ -77,13 +78,14 @@ def build_all_data_pages() -> str:
                 if not machine:
                     continue
                 rows.append({"machine": machine, "number": number, "diff": str(diff)})
+                if diff <= 0:
+                    full_data_days.add(day)
                 if diff > 0:
-                    positive_history.setdefault((machine, number), []).append((day, diff))
+                    positive_history.setdefault((machine, number), {})[day] = diff
         rows_by_day[day] = rows
 
     # Prefer the full daily table when it exists; older preserved history files
     # can contain positive rows only, but remain valid for positive-day tracking.
-    full_data_days: set[str] = set()
     for path in sorted(ALL_DATA_DIR.glob("????-??-??.csv")):
         day = path.stem
         rows: list[dict[str, str]] = []
@@ -100,7 +102,8 @@ def build_all_data_pages() -> str:
                 rows.append({"machine": machine, "number": number, "diff": str(diff)})
         if rows:
             rows_by_day[day] = rows
-            full_data_days.add(day)
+            if any(int(row["diff"]) <= 0 for row in rows):
+                full_data_days.add(day)
 
     cards = []
     for day, rows in sorted(rows_by_day.items(), reverse=True):
@@ -114,7 +117,7 @@ def build_all_data_pages() -> str:
         for row in sorted(rows, key=lambda value: int(value["number"])):
             key = (row["machine"], row["number"])
             links = []
-            for hist_day, diff in sorted(positive_history.get(key, [])):
+            for hist_day, diff in sorted(positive_history.get(key, {}).items()):
                 if start <= hist_day <= day:
                     label = date.fromisoformat(hist_day).strftime("%-m/%-d")
                     links.append(

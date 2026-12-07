@@ -497,34 +497,93 @@ def get_pworld_slot_inventory() -> tuple[dict[str, int], list[str], str] | None:
                     if inventory:
                         break
             else:
-                slot_heading = next(
-                    (
-                        image for image in soup.find_all("img")
-                        if "スロット機種" in (image.get("alt") or "").strip()
-                    ),
-                    None,
-                )
-                if slot_heading is None:
-                    raise RuntimeError("P-WORLDのスロット機種欄を検出できません")
-                for item in slot_heading.find_all_next("li"):
-                    anchors = item.find_all("a", href=True)
-                    if not anchors:
-                        continue
-                    text = re.sub(r"\s+", " ", item.get_text(" ", strip=True))
-                    count_match = re.search(r"(\d+)\s*台", text)
-                    if not count_match:
-                        continue
-                    name = re.sub(
-                        r"\s+", " ", anchors[0].get_text(" ", strip=True)
-                    ).strip()
-                    if not name or name in {"機種情報", "スロット機種"}:
-                        continue
-                    inventory[name] = inventory.get(name, 0) + int(count_match.group(1))
-                    if any(
-                        (img.get("alt") or "").strip() == "新台"
-                        for img in item.find_all("img")
-                    ) and name not in new_badges:
-                        new_badges.append(name)
+                def parse_pworld_slot_list(source_soup: BeautifulSoup) -> tuple[dict[str, int], list[str]]:
+                    """Parse only the list following P-WORLD's slot-section marker."""
+                    heading = next(
+                        (
+                            image for image in source_soup.find_all("img")
+                            if "スロット機種" in re.sub(r"\s+", "", image.get("alt") or "")
+                        ),
+                        None,
+                    )
+                    if heading is not None:
+                        items = heading.find_all_next("li")
+                    else:
+                        # Some P-WORLD responses omit image alt attributes. Try the
+                        # accessible text marker before giving up on this response.
+                        marker = source_soup.find(string=re.compile("スロット機種"))
+                        if marker is None:
+                            return {}, []
+                        items = marker.parent.find_all_next("li")
+
+                    parsed: dict[str, int] = {}
+                    badges: list[str] = []
+                    for item in items:
+                        anchors = item.find_all("a", href=True)
+                        if not anchors:
+                            continue
+                        item_text = re.sub(r"\s+", " ", item.get_text(" ", strip=True))
+                        count_match = re.search(r"(\d+)\s*台", item_text)
+                        if not count_match:
+                            continue
+                        name = re.sub(
+                            r"\s+", " ", anchors[0].get_text(" ", strip=True)
+                        ).strip()
+                        if not name or name in {"機種情報", "スロット機種"}:
+                            continue
+                        parsed[name] = parsed.get(name, 0) + int(count_match.group(1))
+                        if any(
+                            (img.get("alt") or "").strip() == "新台"
+                            for img in item.find_all("img")
+                        ) and name not in badges:
+                            badges.append(name)
+                    return parsed, badges
+
+                inventory, new_badges = parse_pworld_slot_list(soup)
+                if not inventory:
+                    print(
+                        "P-WORLD slot marker not found in HTTP HTML; "
+                        "retrying the page with Chromium."
+                    )
+                    with sync_playwright() as playwright:
+                        browser = playwright.chromium.launch(
+                            headless=True, args=["--no-sandbox"]
+                        )
+                        try:
+                            context = browser.new_context(
+                                locale="ja-JP",
+                                timezone_id="Asia/Tokyo",
+                                user_agent=HEADERS["User-Agent"],
+                                extra_http_headers={
+                                    "Accept-Language": HEADERS["Accept-Language"],
+                                    "Referer": "https://www.p-world.co.jp/",
+                                },
+                            )
+                            page = context.new_page()
+                            page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                            try:
+                                page.wait_for_load_state("networkidle", timeout=10000)
+                            except Exception:
+                                pass
+                            browser_soup = BeautifulSoup(page.content(), "html.parser")
+                            inventory, new_badges = parse_pworld_slot_list(browser_soup)
+                            print(
+                                "P-WORLD Chromium fallback:",
+                                "html_bytes=", len(page.content().encode("utf-8")),
+                                "slot_images=",
+                                [
+                                    img.get("alt", "")
+                                    for img in browser_soup.find_all("img")
+                                    if "スロット" in (img.get("alt") or "")
+                                ][:10],
+                                "machine_types=", len(inventory),
+                            )
+                        finally:
+                            browser.close()
+                if not inventory:
+                    raise RuntimeError(
+                        "P-WORLDのスロット機種欄をHTTP・Chromiumの両方で検出できません"
+                    )
 
             total_slots = sum(inventory.values())
             if not (300 <= total_slots <= 600 and 30 <= len(inventory) <= 120):

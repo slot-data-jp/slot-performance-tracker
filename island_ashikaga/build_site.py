@@ -35,7 +35,7 @@ article li{margin:0;padding:13px 15px;background:#f8fafc;border:1px solid var(--
 .machine-number{font-size:16px;font-weight:750;color:var(--ink)}
 .machine-diff{font-size:19px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
 .machine-count{font-size:12px;color:var(--muted);background:#eaf1f8;border-radius:999px;padding:3px 9px}
-.history-links{display:grid;gap:8px}
+.past-data{min-width:112px}.past-data summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;padding:6px 10px;border:1px solid #dbe5f2;border-radius:8px;background:#fff;color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}.past-data summary::-webkit-details-marker{display:none}.past-data summary:after{content:"▾";font-size:11px}.past-data[open] summary:after{content:"▴"}.past-data-count{color:var(--muted);font-size:11px}.past-data-list{display:grid;gap:5px;min-width:150px;padding:8px;margin-top:5px;border:1px solid var(--line);border-radius:9px;background:#fff}.past-data-list a{font-size:12px;white-space:nowrap}
 .history-month-group{display:flex;align-items:flex-start;gap:10px}
 .history-month-label{flex:0 0 42px;padding-top:4px;color:var(--muted);font-size:12px;font-weight:750}
 .history-month-dates{display:flex;flex:1;flex-wrap:wrap;gap:6px}
@@ -90,34 +90,42 @@ def build_all_data_pages() -> str:
             key = (row["machine"], row["number"])
             links = []
             for hist_day, diff, url in sorted(history.get(key, [])):
-                if start <= hist_day <= day and url:
+                if start <= hist_day <= day and diff > 0 and url:
                     label = date.fromisoformat(hist_day).strftime("%-m/%-d")
                     links.append(
                         f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">'
-                        f'{label} {diff:+,}枚</a>'
+                        f'{label}　+{diff:,}枚</a>'
                     )
             diff = int(row["diff"])
             diff_text = f"{diff:+,}枚" if diff else "0枚"
+            if links:
+                past_data = (
+                    f'<details class="past-data"><summary>過去データ '
+                    f'<span class="past-data-count">{len(links)}日</span></summary>'
+                    f'<div class="past-data-list">{"".join(links)}</div></details>'
+                )
+            else:
+                past_data = '<span class="meta">—</span>'
             table_rows.append(
                 "<tr>"
                 f'<td>{html.escape(row["number"])}番台</td>'
                 f'<td>{html.escape(row["machine"])}</td>'
                 f'<td style="text-align:right;white-space:nowrap">{diff_text}</td>'
-                f'<td>{" ".join(links) if links else "履歴なし"}</td>'
+                f'<td>{past_data}</td>'
                 "</tr>"
             )
         body = f"""<header><div class="wrap"><h1>アイランド足利店｜全台差枚データ</h1><p>{pretty}</p></div></header>
 <main><nav><a class="back" href="../index.html">← 日付一覧へ戻る</a></nav>
 <section class="panel"><h2>{pretty}の台別データ</h2>
-<p class="meta">プラス・マイナス・0枚を掲載。同じ台の過去30日のリンクから各日のグラフを開けます。ジャグラー・沖ドキは集計対象外です。</p>
-<div style="overflow-x:auto"><table><thead><tr><th>台番号</th><th>機種</th><th>差枚</th><th>過去30日のグラフ</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div>
+<p class="meta">プラス・マイナス・0枚を掲載。各台の「過去データ」を押すと、過去30日以内に差枚プラスだった日付が表示されます。日付を押すと、その日のデータページを開きます。ジャグラー・沖ドキは集計対象外です。</p>
+<div style="overflow-x:auto"><table><thead><tr><th>台番号</th><th>機種</th><th>差枚</th><th>過去データ</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div>
 </section></main><footer>データ元：みんレポ</footer>"""
         (ALL_DIR / f"{day}.html").write_text(
             page(f"{pretty}｜全台差枚データ", body), encoding="utf-8"
         )
     return (
         '<section class="panel"><h2>全台データ（プラス・マイナス・0枚）</h2>'
-        '<p class="meta">日付を選ぶと台別差枚と、同じ台の過去30日分のグラフリンクを確認できます。</p>'
+        '<p class="meta">日付を選ぶと台別差枚と、各台の「過去データ」から、過去30日以内に差枚プラスだった日付と各日のデータページを確認できます。</p>'
         f'<div class="report-list">{"".join(cards) or "<p class=meta>全台データはまだありません。</p>"}</div>'
         '<p class="meta">※みんレポで取得できた機種・台が対象です。ジャグラー・沖ドキは除外しています。</p></section>'
     )

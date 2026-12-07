@@ -122,6 +122,65 @@ def build_all_data_pages() -> str:
         '<p class="meta">※みんレポで取得できた機種・台が対象です。ジャグラー・沖ドキは除外しています。</p></section>'
     )
 
+def enrich_report_history(raw: str, report_day: str) -> str:
+    """Rebuild rolling positive-day counts and links from saved daily CSVs."""
+    lines = raw.splitlines()
+    current_machine = ""
+    output: list[str] = []
+    row_pattern = re.compile(r"^- (\\d+)番台\\s+([+＋][\\d,]+枚).*過去30日で\\d+回プラス差枚.*$")
+    end_day = date.fromisoformat(report_day)
+    start_day = end_day - timedelta(days=29)
+
+    for line in lines:
+        if line.startswith("## "):
+            current_machine = line[3:].strip()
+            output.append(line)
+            continue
+
+        match = row_pattern.match(line)
+        if not match or not current_machine:
+            output.append(line)
+            continue
+
+        number, diff_text = match.groups()
+        links: list[str] = []
+        for offset in range(30):
+            day = (start_day + timedelta(days=offset)).isoformat()
+            history_path = ROOT / "history" / f"{day}.csv"
+            if not history_path.exists():
+                continue
+            is_positive = False
+            with history_path.open(newline="", encoding="utf-8-sig") as f:
+                for item in csv.DictReader(f):
+                    if item.get("machine") == current_machine and item.get("number") == number:
+                        try:
+                            is_positive = int(item.get("diff", "0")) > 0
+                        except ValueError:
+                            is_positive = False
+                        break
+            if not is_positive:
+                continue
+
+            all_path = ALL_DATA_DIR / f"{day}.csv"
+            report_url = ""
+            if all_path.exists():
+                with all_path.open(newline="", encoding="utf-8-sig") as f:
+                    for item in csv.DictReader(f):
+                        if item.get("machine") == current_machine and item.get("number") == number:
+                            report_url = item.get("report_url", "")
+                            break
+            if report_url:
+                label = date.fromisoformat(day).strftime("%-m/%-d")
+                links.append(f'「[{label}]({report_url}?num={number})」')
+
+        output.append(
+            f"- {number}番台 {diff_text}　（過去30日で{len(links)}回プラス差枚 "
+            + " ".join(links) + "）"
+        )
+
+    return "\\n".join(output) + "\\n"
+
+
 def main() -> None:
     all_data_section = build_all_data_pages()
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -134,6 +193,7 @@ def main() -> None:
         except ValueError:
             pretty = day
         raw = path.read_text(encoding="utf-8")
+        raw = enrich_report_history(raw, day)
         positive_count = len(re.findall(r"(?m)^- .*?番台\s+[+＋]?\d[\d,]*枚", raw))
         html = markdown.markdown(raw, extensions=["tables", "sane_lists"])
         # 台番号・差枚・過去30日の回数を分け、履歴日付を押しやすいチップ表示にする

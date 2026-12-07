@@ -47,6 +47,7 @@ jobs:
 
       # Publish the latest daily report first; historical backfill must not block it.
       - name: Collect yesterday's positive machines
+        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[saved-history-rebuild]')
         timeout-minutes: 10
         run: |
           set -o pipefail
@@ -54,6 +55,7 @@ jobs:
 
       # Backfill only after the daily report; cap this optional step.
       - name: Backfill missing history for the previous 29 days
+        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[saved-history-rebuild]')
         continue-on-error: true
         timeout-minutes: 20
         run: |

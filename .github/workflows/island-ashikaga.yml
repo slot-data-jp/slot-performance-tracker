@@ -55,7 +55,7 @@ jobs:
       # Backfill only after the daily report; cap this optional step.
       - name: Backfill missing history for the previous 29 days
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 20
         run: |
           mkdir -p island_ashikaga/output island_ashikaga/history
           set -o pipefail

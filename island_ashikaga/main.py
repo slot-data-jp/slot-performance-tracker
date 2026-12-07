@@ -756,6 +756,14 @@ def read_history_entries(
                 if old.get("machine") == machine and old.get("number") == str(number):
                     if int(old.get("diff", "0")) > 0:
                         report_url = report_urls.get(day)
+                        if not report_url:
+                            all_data_path = ALL_DATA_DIR / f"{day}.csv"
+                            if all_data_path.exists():
+                                with all_data_path.open(newline="", encoding="utf-8-sig") as all_file:
+                                    for saved in csv.DictReader(all_file):
+                                        if saved.get("machine") == machine and saved.get("number") == str(number):
+                                            report_url = saved.get("report_url", "")
+                                            break
                         if report_url:
                             entries.append((day, f"{report_url}?num={number}"))
                     break

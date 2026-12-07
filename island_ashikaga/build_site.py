@@ -127,7 +127,7 @@ def enrich_report_history(raw: str, report_day: str) -> str:
     lines = raw.splitlines()
     current_machine = ""
     output: list[str] = []
-    row_pattern = re.compile(r"^- (\\d+)番台\\s+([+＋][\\d,]+枚).*過去30日で\\d+回プラス差枚.*$")
+    row_pattern = re.compile(r"^- (\d+)番台\s+([+＋][\d,]+枚).*過去30日で\d+回プラス差枚.*$")
     end_day = date.fromisoformat(report_day)
     start_day = end_day - timedelta(days=29)
 
@@ -178,7 +178,7 @@ def enrich_report_history(raw: str, report_day: str) -> str:
             + " ".join(links) + "）"
         )
 
-    return "\\n".join(output) + "\\n"
+    return "\n".join(output) + "\n"
 
 
 def main() -> None:

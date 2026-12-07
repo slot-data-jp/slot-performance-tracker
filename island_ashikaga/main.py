@@ -765,7 +765,12 @@ def read_history_entries(
                                             report_url = saved.get("report_url", "")
                                             break
                         if report_url:
-                            entries.append((day, f"{report_url}?num={number}"))
+                            machine_url = f"{report_url}?num={number}"
+                        else:
+                            # Keep the positive-day count even when MinRepo's
+                            # external URL is unavailable for this historical date.
+                            machine_url = f"../all/{day}.html#machine-{number}"
+                        entries.append((day, machine_url))
                     break
     return entries
 

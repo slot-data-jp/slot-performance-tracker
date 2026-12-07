@@ -37,7 +37,7 @@ article li{margin:0;padding:13px 15px;background:#f8fafc;border:1px solid var(--
 .machine-diff{font-size:19px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
 .machine-count{font-size:12px;color:var(--muted);background:#eaf1f8;border-radius:999px;padding:3px 9px}
 .past-data{min-width:112px}.past-data summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;padding:6px 10px;border:1px solid #dbe5f2;border-radius:8px;background:#fff;color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}.past-data summary::-webkit-details-marker{display:none}.past-data summary:after{content:"▾";font-size:11px}.past-data[open] summary:after{content:"▴"}.past-data-count{color:var(--muted);font-size:11px}.past-data-list{display:grid;gap:5px;min-width:150px;padding:8px;margin-top:5px;border:1px solid var(--line);border-radius:9px;background:#fff}.past-data-list a{font-size:12px;white-space:nowrap}
-.history-month-group{display:flex;align-items:flex-start;gap:10px}
+.machine-groups{display:grid;gap:9px}.machine-group{border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden}.machine-group>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none;font-weight:750}.machine-group>summary::-webkit-details-marker{display:none}.machine-group>summary:after{content:"＋";color:var(--accent);font-size:16px}.machine-group[open]>summary:after{content:"－"}.machine-group-name{overflow-wrap:anywhere}.machine-group-count{flex:0 0 auto;padding:2px 9px;border-radius:999px;background:#eaf1f8;color:var(--muted);font-size:12px;font-weight:650}.machine-group-content{padding:0 10px 10px;overflow-x:auto}.machine-group table{width:100%;border-collapse:collapse;font-size:14px}.machine-group th,.machine-group td{padding:9px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}.machine-group th{color:var(--muted);font-size:12px}.machine-group td:nth-child(2){text-align:right;white-space:nowrap;font-weight:750;color:var(--green)}.history-month-group{display:flex;align-items:flex-start;gap:10px}
 .history-month-label{flex:0 0 42px;padding-top:4px;color:var(--muted);font-size:12px;font-weight:750}
 .history-month-dates{display:flex;flex:1;flex-wrap:wrap;gap:6px}
 .history-links a{display:inline-block;min-width:42px;padding:5px 10px;border:1px solid #dbe5f2;border-radius:8px;background:#fff;color:var(--accent);font-size:13px;font-weight:700;line-height:1.4;text-align:center;white-space:nowrap}
@@ -116,36 +116,46 @@ def build_all_data_pages() -> str:
             f'<span>取得 {len(rows)}台 ／ 全台データを見る →</span></a>'
         )
         start = (date.fromisoformat(day) - timedelta(days=29)).isoformat()
-        table_rows = []
-        for row in sorted(rows, key=lambda value: int(value["number"])):
-            key = (row["machine"], row["number"])
-            links = []
-            for hist_day, diff in sorted(positive_history.get(key, {}).items()):
-                if start <= hist_day <= day:
-                    label = date.fromisoformat(hist_day).strftime("%-m/%-d")
-                    target_url = report_urls_by_day.get(hist_day)
-                    if target_url:
-                        href = f'{target_url}?num={row["number"]}'
-                    else:
-                        href = f'./{hist_day}.html#machine-{html.escape(row["number"], quote=True)}'
-                    links.append(f'<a href="{html.escape(href, quote=True)}">{label}　+{diff:,}枚</a>')
-            diff = int(row["diff"])
-            diff_text = f"{diff:+,}枚" if diff else "0枚"
-            if links:
-                past_data = (
-                    f'<details class="past-data"><summary>過去データ '
-                    f'<span class="past-data-count">{len(links)}日</span></summary>'
-                    f'<div class="past-data-list">{"".join(links)}</div></details>'
+        machine_groups: dict[str, list[dict[str, str]]] = {}
+        for row in rows:
+            machine_groups.setdefault(row["machine"], []).append(row)
+        machine_sections = []
+        for machine, machine_rows in sorted(machine_groups.items(), key=lambda item: item[0]):
+            table_rows = []
+            for row in sorted(machine_rows, key=lambda value: int(value["number"])):
+                key = (row["machine"], row["number"])
+                links = []
+                for hist_day, diff in sorted(positive_history.get(key, {}).items()):
+                    if start <= hist_day <= day:
+                        label = date.fromisoformat(hist_day).strftime("%-m/%-d")
+                        target_url = report_urls_by_day.get(hist_day)
+                        if target_url:
+                            href = f'{target_url}?num={row["number"]}'
+                        else:
+                            href = f'./{hist_day}.html#machine-{html.escape(row["number"], quote=True)}'
+                        links.append(f'<a href="{html.escape(href, quote=True)}">{label}　+{diff:,}枚</a>')
+                diff = int(row["diff"])
+                diff_text = f"{diff:+,}枚" if diff else "0枚"
+                if links:
+                    past_data = (
+                        f'<details class="past-data"><summary>過去データ '
+                        f'<span class="past-data-count">{len(links)}日</span></summary>'
+                        f'<div class="past-data-list">{"".join(links)}</div></details>'
+                    )
+                else:
+                    past_data = '<span class="meta">—</span>'
+                table_rows.append(
+                    f'<tr id="machine-{html.escape(row["number"], quote=True)}">'
+                    f'<td>{html.escape(row["number"])}番台</td>'
+                    f'<td style="text-align:right;white-space:nowrap">{diff_text}</td>'
+                    f'<td>{past_data}</td>'
+                    "</tr>"
                 )
-            else:
-                past_data = '<span class="meta">—</span>'
-            table_rows.append(
-                f'<tr id="machine-{html.escape(row["number"], quote=True)}">'
-                f'<td>{html.escape(row["number"])}番台</td>'
-                f'<td>{html.escape(row["machine"])}</td>'
-                f'<td style="text-align:right;white-space:nowrap">{diff_text}</td>'
-                f'<td>{past_data}</td>'
-                "</tr>"
+            machine_sections.append(
+                f'<details class="machine-group"><summary><span class="machine-group-name">{html.escape(machine)}</span>'
+                f'<span class="machine-group-count">{len(machine_rows)}台</span></summary>'
+                f'<div class="machine-group-content"><table><thead><tr><th>台番号</th><th>差枚</th><th>過去データ</th></tr></thead>'
+                f'<tbody>{"".join(table_rows)}</tbody></table></div></details>'
             )
         archive_note = ""
         if day not in full_data_days:
@@ -158,7 +168,8 @@ def build_all_data_pages() -> str:
 <section class="panel"><h2>{pretty}の台別データ</h2>
 <p class="meta">プラス・マイナス・0枚を掲載。各台の「過去データ」を押すと、過去30日以内に差枚プラスだった日付が表示されます。日付を押すと、その日のデータページを開きます。ジャグラー・沖ドキは集計対象外です。</p>
 {archive_note}
-<div style="overflow-x:auto"><table><thead><tr><th>台番号</th><th>機種</th><th>差枚</th><th>過去データ</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div>
+<p class="meta">機種名を押すと、その機種に設置されている台番号と差枚がすべて表示されます。</p>
+<div class="machine-groups">{"".join(machine_sections)}</div>
 </section></main><footer>データ元：みんレポ</footer>"""
         (ALL_DIR / f"{day}.html").write_text(
             page(f"{pretty}｜全台差枚データ", body), encoding="utf-8"

@@ -63,6 +63,7 @@ def build_all_data_pages() -> str:
     rows_by_day: dict[str, list[dict[str, str]]] = {}
     positive_history: dict[tuple[str, str], dict[str, int]] = {}
     full_data_days: set[str] = set()
+    report_urls_by_day: dict[str, str] = {}
 
     for path in sorted(HISTORY_DIR.glob("????-??-??.csv")):
         day = path.stem
@@ -91,6 +92,8 @@ def build_all_data_pages() -> str:
         rows: list[dict[str, str]] = []
         with path.open(newline="", encoding="utf-8-sig") as f:
             for item in csv.DictReader(f):
+                if item.get("report_url"):
+                    report_urls_by_day[day] = item["report_url"].strip()
                 try:
                     machine = item.get("machine", "").strip()
                     number = str(int(item["number"]))
@@ -120,10 +123,12 @@ def build_all_data_pages() -> str:
             for hist_day, diff in sorted(positive_history.get(key, {}).items()):
                 if start <= hist_day <= day:
                     label = date.fromisoformat(hist_day).strftime("%-m/%-d")
-                    links.append(
-                        f'<a href="./{hist_day}.html#machine-{html.escape(row["number"], quote=True)}">'
-                        f'{label}　+{diff:,}枚</a>'
-                    )
+                    target_url = report_urls_by_day.get(hist_day)
+                    if target_url:
+                        href = f'{target_url}?num={row["number"]}'
+                    else:
+                        href = f'./{hist_day}.html#machine-{html.escape(row["number"], quote=True)}'
+                    links.append(f'<a href="{html.escape(href, quote=True)}">{label}　+{diff:,}枚</a>')
             diff = int(row["diff"])
             diff_text = f"{diff:+,}枚" if diff else "0枚"
             if links:
@@ -205,11 +210,21 @@ def enrich_report_history(raw: str, report_day: str) -> str:
             if not is_positive:
                 continue
 
-            # Link to our own daily page, not MinRepo's external URL.
-            # This also works for dates where all_machines/{day}.csv is missing,
-            # because build_all_data_pages creates the page from history/{day}.csv.
+            all_path = ALL_DATA_DIR / f"{day}.csv"
+            report_url = ""
+            if all_path.exists():
+                with all_path.open(newline="", encoding="utf-8-sig") as f:
+                    for item in csv.DictReader(f):
+                        if item.get("machine") == current_machine and str(item.get("number", "")) == number:
+                            report_url = item.get("report_url", "").strip()
+                            break
             label = date.fromisoformat(day).strftime("%-m/%-d")
-            links.append(f'「[{label}](../all/{day}.html#machine-{number})」')
+            if report_url:
+                links.append(f'「[{label}]({report_url}?num={number})」')
+            else:
+                # The daily page is generated from the positive history CSV even
+                # when the full all-machines CSV (and external URL) is unavailable.
+                links.append(f'「[{label}](../all/{day}.html#machine-{number})」')
 
         output.append(
             f"- {number}番台 {diff_text}　（過去30日で{len(links)}回プラス差枚 "

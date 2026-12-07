@@ -48,9 +48,9 @@ def main() -> None:
     completed = 0
     skipped = 0
     failed: list[str] = []
-    # Rebuild several missing all-machine files per run. Existing daily history
+    # Rebuild every missing all-machine file in the 30-day window per run. Existing daily history
     # CSVs are reused, so only the report URL needs to be resolved for those days.
-    max_new_days = 6
+    max_new_days = 29
     max_checked_days = 29
 
     for offset in range(1, 30):

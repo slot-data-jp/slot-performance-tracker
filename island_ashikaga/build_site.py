@@ -13,6 +13,7 @@ REPORT_DIR = ROOT / "output"
 SITE_DIR = ROOT.parent / "site"
 REPORTS_DIR = SITE_DIR / "reports"
 ALL_DATA_DIR = ROOT / "all_machines"
+HISTORY_DIR = ROOT / "history"
 ALL_DIR = SITE_DIR / "all"
 
 CSS = """
@@ -54,31 +55,55 @@ def page(title: str, body: str) -> str:
 
 
 def build_all_data_pages() -> str:
-    """Create daily full-machine tables with rolling 30-day graph links."""
+    """Create daily machine tables and positive-day links from the preserved history CSVs."""
     ALL_DIR.mkdir(parents=True, exist_ok=True)
-    files = sorted(ALL_DATA_DIR.glob("????-??-??.csv"), reverse=True)
+
+    # The history directory is the source of truth for positive-day history.
+    # all_machines may be missing a date even when its history CSV is present.
     rows_by_day: dict[str, list[dict[str, str]]] = {}
-    history: dict[tuple[str, str], list[tuple[str, int, str]]] = {}
-    for path in files:
+    positive_history: dict[tuple[str, str], list[tuple[str, int]]] = {}
+
+    for path in sorted(HISTORY_DIR.glob("????-??-??.csv")):
         day = path.stem
-        rows = []
+        rows: list[dict[str, str]] = []
         with path.open(newline="", encoding="utf-8-sig") as f:
             for item in csv.DictReader(f):
                 try:
+                    machine = item["machine"].strip()
                     number = str(int(item["number"]))
                     diff = int(item["diff"])
-                except (KeyError, ValueError):
+                except (KeyError, ValueError, TypeError):
                     continue
-                row = {"machine": item.get("machine", ""), "number": number,
-                       "diff": str(diff), "graph_url": item.get("graph_url", "")}
-                rows.append(row)
-                history.setdefault((row["machine"], number), []).append(
-                    (day, diff, row["graph_url"])
-                )
+                if not machine:
+                    continue
+                rows.append({"machine": machine, "number": number, "diff": str(diff)})
+                if diff > 0:
+                    positive_history.setdefault((machine, number), []).append((day, diff))
         rows_by_day[day] = rows
 
+    # Prefer the full daily table when it exists; older preserved history files
+    # can contain positive rows only, but remain valid for positive-day tracking.
+    full_data_days: set[str] = set()
+    for path in sorted(ALL_DATA_DIR.glob("????-??-??.csv")):
+        day = path.stem
+        rows: list[dict[str, str]] = []
+        with path.open(newline="", encoding="utf-8-sig") as f:
+            for item in csv.DictReader(f):
+                try:
+                    machine = item.get("machine", "").strip()
+                    number = str(int(item["number"]))
+                    diff = int(item["diff"])
+                except (KeyError, ValueError, TypeError):
+                    continue
+                if not machine:
+                    continue
+                rows.append({"machine": machine, "number": number, "diff": str(diff)})
+        if rows:
+            rows_by_day[day] = rows
+            full_data_days.add(day)
+
     cards = []
-    for day, rows in rows_by_day.items():
+    for day, rows in sorted(rows_by_day.items(), reverse=True):
         pretty = date.fromisoformat(day).strftime("%Y年%-m月%-d日")
         cards.append(
             f'<a class="report-link" href="all/{day}.html"><strong>{pretty}</strong>'
@@ -89,11 +114,11 @@ def build_all_data_pages() -> str:
         for row in sorted(rows, key=lambda value: int(value["number"])):
             key = (row["machine"], row["number"])
             links = []
-            for hist_day, diff, url in sorted(history.get(key, [])):
-                if start <= hist_day <= day and diff > 0 and url:
+            for hist_day, diff in sorted(positive_history.get(key, [])):
+                if start <= hist_day <= day:
                     label = date.fromisoformat(hist_day).strftime("%-m/%-d")
                     links.append(
-                        f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">'
+                        f'<a href="{hist_day}.html#machine-{html.escape(row["number"], quote=True)}">'
                         f'{label}　+{diff:,}枚</a>'
                     )
             diff = int(row["diff"])
@@ -107,17 +132,24 @@ def build_all_data_pages() -> str:
             else:
                 past_data = '<span class="meta">—</span>'
             table_rows.append(
-                "<tr>"
+                f'<tr id="machine-{html.escape(row["number"], quote=True)}">'
                 f'<td>{html.escape(row["number"])}番台</td>'
                 f'<td>{html.escape(row["machine"])}</td>'
                 f'<td style="text-align:right;white-space:nowrap">{diff_text}</td>'
                 f'<td>{past_data}</td>'
                 "</tr>"
             )
+        archive_note = ""
+        if day not in full_data_days:
+            archive_note = (
+                '<p class="meta">※この日は保存済み履歴に残っている差枚プラス台のみ表示しています。'
+                'マイナス・0枚の台データは保存されていません。</p>'
+            )
         body = f"""<header><div class="wrap"><h1>アイランド足利店｜全台差枚データ</h1><p>{pretty}</p></div></header>
 <main><nav><a class="back" href="../index.html">← 日付一覧へ戻る</a></nav>
 <section class="panel"><h2>{pretty}の台別データ</h2>
 <p class="meta">プラス・マイナス・0枚を掲載。各台の「過去データ」を押すと、過去30日以内に差枚プラスだった日付が表示されます。日付を押すと、その日のデータページを開きます。ジャグラー・沖ドキは集計対象外です。</p>
+{archive_note}
 <div style="overflow-x:auto"><table><thead><tr><th>台番号</th><th>機種</th><th>差枚</th><th>過去データ</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div>
 </section></main><footer>データ元：みんレポ</footer>"""
         (ALL_DIR / f"{day}.html").write_text(
@@ -129,6 +161,7 @@ def build_all_data_pages() -> str:
         f'<div class="report-list">{"".join(cards) or "<p class=meta>全台データはまだありません。</p>"}</div>'
         '<p class="meta">※みんレポで取得できた機種・台が対象です。ジャグラー・沖ドキは除外しています。</p></section>'
     )
+
 
 def enrich_report_history(raw: str, report_day: str) -> str:
     """Rebuild rolling positive-day counts and links from saved daily CSVs."""

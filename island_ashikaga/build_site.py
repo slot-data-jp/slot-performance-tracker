@@ -121,7 +121,7 @@ def build_all_data_pages() -> str:
                 if start <= hist_day <= day:
                     label = date.fromisoformat(hist_day).strftime("%-m/%-d")
                     links.append(
-                        f'<a href="{hist_day}.html#machine-{html.escape(row["number"], quote=True)}">'
+                        f'<a href="./{hist_day}.html#machine-{html.escape(row["number"], quote=True)}">'
                         f'{label}　+{diff:,}枚</a>'
                     )
             diff = int(row["diff"])
@@ -205,17 +205,11 @@ def enrich_report_history(raw: str, report_day: str) -> str:
             if not is_positive:
                 continue
 
-            all_path = ALL_DATA_DIR / f"{day}.csv"
-            report_url = ""
-            if all_path.exists():
-                with all_path.open(newline="", encoding="utf-8-sig") as f:
-                    for item in csv.DictReader(f):
-                        if item.get("machine") == current_machine and item.get("number") == number:
-                            report_url = item.get("report_url", "")
-                            break
-            if report_url:
-                label = date.fromisoformat(day).strftime("%-m/%-d")
-                links.append(f'「[{label}]({report_url}?num={number})」')
+            # Link to our own daily page, not MinRepo's external URL.
+            # This also works for dates where all_machines/{day}.csv is missing,
+            # because build_all_data_pages creates the page from history/{day}.csv.
+            label = date.fromisoformat(day).strftime("%-m/%-d")
+            links.append(f'「[{label}](../all/{day}.html#machine-{number})」')
 
         output.append(
             f"- {number}番台 {diff_text}　（過去30日で{len(links)}回プラス差枚 "

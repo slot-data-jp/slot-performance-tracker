@@ -258,6 +258,9 @@ def main() -> None:
             pretty = day
         raw = path.read_text(encoding="utf-8")
         raw = enrich_report_history(raw, day)
+        # Persist the recalculated 30-day counts and fallback links so the
+        # source Markdown cannot remain stale after historical backfills.
+        path.write_text(raw, encoding="utf-8")
         positive_count = len(re.findall(r"(?m)^- .*?番台\s+[+＋]?\d[\d,]*枚", raw))
         html = markdown.markdown(raw, extensions=["tables", "sane_lists"])
         # 台番号・差枚・過去30日の回数を分け、履歴日付を押しやすいチップ表示にする

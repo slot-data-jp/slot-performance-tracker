@@ -130,7 +130,8 @@ def build_all_data_pages() -> str:
                         label = date.fromisoformat(hist_day).strftime("%-m/%-d")
                         target_url = report_urls_by_day.get(hist_day)
                         if target_url:
-                            href = f'{target_url}?num={row["number"]}'
+                            separator = "&" if "?" in target_url else "?"
+                            href = f'{target_url}{separator}num={row["number"]}'
                         else:
                             href = f'./{hist_day}.html#machine-{html.escape(row["number"], quote=True)}'
                         links.append(f'<a href="{html.escape(href, quote=True)}">{label}　+{diff:,}枚</a>')
@@ -303,7 +304,7 @@ def main() -> None:
                     if not month_groups or month_groups[-1][0] != month:
                         month_groups.append((month, []))
                 month_groups[-1][1].append(
-                    f'<a href="{url}" target="_blank" rel="noopener">{display_label}</a>'
+                    f'<a href="{html.escape(url, quote=True)}">{display_label}</a>'
                 )
             dates = "".join(
                 f'<div class="history-month-group"><span class="history-month-label">{month}月</span>'

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import csv
-import html
+import html as html_lib
 import re
 from datetime import date, timedelta
 from pathlib import Path
@@ -133,8 +133,8 @@ def build_all_data_pages() -> str:
                             separator = "&" if "?" in target_url else "?"
                             href = f'{target_url}{separator}num={row["number"]}'
                         else:
-                            href = f'./{hist_day}.html#machine-{html.escape(row["number"], quote=True)}'
-                        links.append(f'<a href="{html.escape(href, quote=True)}">{label}　+{diff:,}枚</a>')
+                            href = f'./{hist_day}.html#machine-{html_lib.escape(row["number"], quote=True)}'
+                        links.append(f'<a href="{html_lib.escape(href, quote=True)}">{label}　+{diff:,}枚</a>')
                 diff = int(row["diff"])
                 diff_text = f"{diff:+,}枚" if diff else "0枚"
                 if links:
@@ -146,14 +146,14 @@ def build_all_data_pages() -> str:
                 else:
                     past_data = '<span class="meta">—</span>'
                 table_rows.append(
-                    f'<tr id="machine-{html.escape(row["number"], quote=True)}">'
-                    f'<td>{html.escape(row["number"])}番台</td>'
+                    f'<tr id="machine-{html_lib.escape(row["number"], quote=True)}">'
+                    f'<td>{html_lib.escape(row["number"])}番台</td>'
                     f'<td style="text-align:right;white-space:nowrap">{diff_text}</td>'
                     f'<td>{past_data}</td>'
                     "</tr>"
                 )
             machine_sections.append(
-                f'<details class="machine-group"><summary><span class="machine-group-name">{html.escape(machine)}</span>'
+                f'<details class="machine-group"><summary><span class="machine-group-name">{html_lib.escape(machine)}</span>'
                 f'<span class="machine-group-count">{len(machine_rows)}台</span></summary>'
                 f'<div class="machine-group-content"><table><thead><tr><th>台番号</th><th>差枚</th><th>過去データ</th></tr></thead>'
                 f'<tbody>{"".join(table_rows)}</tbody></table></div></details>'
@@ -304,7 +304,7 @@ def main() -> None:
                     if not month_groups or month_groups[-1][0] != month:
                         month_groups.append((month, []))
                 month_groups[-1][1].append(
-                    f'<a href="{html.escape(url, quote=True)}">{display_label}</a>'
+                    f'<a href="{html_lib.escape(url, quote=True)}">{display_label}</a>'
                 )
             dates = "".join(
                 f'<div class="history-month-group"><span class="history-month-label">{month}月</span>'

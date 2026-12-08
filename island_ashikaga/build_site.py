@@ -241,9 +241,10 @@ def enrich_report_history(raw: str, report_day: str) -> str:
                         ):
                             report_url = item.get("report_url", "").strip()
                             break
-            label = date.fromisoformat(day).strftime("%-m/%-d")
+            label = f'{date.fromisoformat(day).strftime("%-m/%-d")}（{historical_number}番台）'
             if report_url:
-                links.append(f'「[{label}]({report_url}?num={historical_number})」')
+                separator = "&" if "?" in report_url else "?"
+                links.append(f'「[{label}]({report_url}{separator}num={historical_number})」')
             else:
                 # The daily page is generated from the positive history CSV even
                 # when the full all-machines CSV (and external URL) is unavailable.
@@ -288,10 +289,12 @@ def main() -> None:
             month_groups = []
             for url, label in links:
                 plain_label = re.sub(r"<[^>]+>", "", label).strip()
-                month_match = re.match(r"(\d{1,2})/(\d{1,2})", plain_label)
+                month_match = re.match(r"(\d{1,2})/(\d{1,2})(?:（(\d+)番台）)?", plain_label)
                 if month_match:
-                    month, day_number = month_match.groups()
+                    month, day_number, target_number = month_match.groups()
                     display_label = f"{int(day_number)}日"
+                    if target_number:
+                        display_label += f"（{target_number}番台）"
                     if not month_groups or month_groups[-1][0] != month:
                         month_groups.append((month, []))
                 else:

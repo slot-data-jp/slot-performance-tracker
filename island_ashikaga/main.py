@@ -357,7 +357,36 @@ def find_report_url(target_date: str, session: requests.Session) -> str:
         "https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C"
         f"&date={target_date}"
     )
-    soup = get_soup(ranking_url, session)
+    try:
+        soup = get_soup(ranking_url, session)
+    except Exception as listing_error:
+        # MinRepo occasionally returns HTTP 200 with an empty body to GitHub-hosted
+        # runners. Keep verified report URLs as a recovery path for known dates so
+        # a temporary listing-page block does not discard an otherwise available day.
+        known_reports = {
+            "2026-12-08": "https://min-repo.com/3517658/",
+        }
+        known_url = known_reports.get(target_date)
+        if known_url:
+            print(
+                f"MinRepo ranking list unavailable for {target_date}; "
+                f"trying known report URL {known_url}: {listing_error!r}"
+            )
+            browser_ok, browser_titles = verify_report_page_in_browser(
+                known_url, date_label
+            )
+            if browser_ok:
+                print(
+                    f"Verified known report date {target_date} via Chromium: "
+                    f"{known_url} title={browser_titles[:3]}"
+                )
+                return known_url
+            print(
+                f"Known report URL rejected for {target_date}: "
+                f"{browser_titles[:5]}"
+            )
+        raise
+
     date_pattern = re.compile(rf"(?<!\\d){re.escape(date_label)}(?=$|[^0-9])")
 
     candidates: list[str] = []

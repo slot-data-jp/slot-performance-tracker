@@ -120,7 +120,7 @@ def build_all_data_pages() -> str:
         for row in rows:
             machine_groups.setdefault(row["machine"], []).append(row)
         machine_sections = []
-        for machine, machine_rows in sorted(machine_groups.items(), key=lambda item: item[0]):
+        for machine, machine_rows in sorted(machine_groups.items(), key=lambda item: (-len(item[1]), item[0])):
             table_rows = []
             for row in sorted(machine_rows, key=lambda value: int(value["number"])):
                 key = (row["machine"], row["number"])

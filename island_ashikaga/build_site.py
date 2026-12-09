@@ -184,11 +184,11 @@ def build_all_data_pages() -> str:
 
 
 def enrich_report_history(raw: str, report_day: str) -> str:
-    """Rebuild model-wide rolling positive-day counts and links from saved CSVs."""
+    """Rebuild each exact machine-number's rolling positive-day history and links."""
     lines = raw.splitlines()
     current_machine = ""
     output: list[str] = []
-    row_pattern = re.compile(r"^- (\d+)番台\s+([+＋][\d,]+枚).*過去30日で\d+回プラス差枚.*$")
+    row_pattern = re.compile(r"^- (\\d+)番台\\s+([+＋][\\d,]+枚).*過去30日で\\d+回プラス差枚.*$")
     end_day = date.fromisoformat(report_day)
     start_day = end_day - timedelta(days=29)
 
@@ -211,26 +211,24 @@ def enrich_report_history(raw: str, report_day: str) -> str:
             if not history_path.exists():
                 continue
 
-            # Count a calendar day once when ANY unit of this exact model is
-            # positive. Machine numbers can change when units are moved/replaced.
-            positive_rows: list[dict[str, str]] = []
+            # A row's history must belong to this exact model AND machine number.
+            # Do not substitute another unit of the same model: that sends users
+            # to a different machine when they click a positive-day link.
+            is_positive = False
             with history_path.open(newline="", encoding="utf-8-sig") as f:
                 for item in csv.DictReader(f):
-                    if item.get("machine") != current_machine:
-                        continue
-                    try:
-                        if int(item.get("diff", "0")) > 0:
-                            positive_rows.append(item)
-                    except (TypeError, ValueError):
-                        continue
-            if not positive_rows:
+                    if (
+                        item.get("machine") == current_machine
+                        and str(item.get("number", "")).strip() == number
+                    ):
+                        try:
+                            is_positive = int(item.get("diff", "0")) > 0
+                        except (TypeError, ValueError):
+                            is_positive = False
+                        break
+            if not is_positive:
                 continue
 
-            # Link to the strongest positive unit that day; use its historical
-            # number rather than the current report's number.
-            historical_number = str(
-                max(positive_rows, key=lambda item: int(item.get("diff", "0"))).get("number", "")
-            )
             all_path = ALL_DATA_DIR / f"{day}.csv"
             report_url = ""
             if all_path.exists():
@@ -238,19 +236,18 @@ def enrich_report_history(raw: str, report_day: str) -> str:
                     for item in csv.DictReader(f):
                         if (
                             item.get("machine") == current_machine
-                            and str(item.get("number", "")) == historical_number
+                            and str(item.get("number", "")).strip() == number
                         ):
                             report_url = item.get("report_url", "").strip()
                             break
-            label = f'{date.fromisoformat(day).strftime("%-m/%-d")}（{historical_number}番台）'
+            label = f'{date.fromisoformat(day).strftime("%-m/%-d")}（{number}番台）'
             if report_url:
                 separator = "&" if "?" in report_url else "?"
-                links.append(f'「[{label}]({report_url}{separator}num={historical_number})」')
+                href = f"{report_url}{separator}num={number}"
+                links.append(f'「[{label}]({href})」')
             else:
-                # The daily page is generated from the positive history CSV even
-                # when the full all-machines CSV (and external URL) is unavailable.
                 links.append(
-                    f'「[{label}](../all/{day}.html#machine-{historical_number})」'
+                    f'「[{label}](../all/{day}.html#machine-{html_lib.escape(number, quote=True)})」'
                 )
 
         output.append(
@@ -258,7 +255,7 @@ def enrich_report_history(raw: str, report_day: str) -> str:
             + " ".join(links) + "）"
         )
 
-    return "\n".join(output) + "\n"
+    return "\\n".join(output) + "\\n"
 
 
 def main() -> None:

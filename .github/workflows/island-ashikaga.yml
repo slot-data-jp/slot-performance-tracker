@@ -46,6 +46,7 @@ jobs:
         run: pip install markdown
 
       # [saved-history-rebuild] commits skip collection/backfill and rebuild Pages from saved history.
+      # Rebuild the published all-machine pages after presentation-only changes.
       # Publish the latest daily report first; historical backfill must not block it.
       - name: Collect yesterday's positive machines
         if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[saved-history-rebuild]')

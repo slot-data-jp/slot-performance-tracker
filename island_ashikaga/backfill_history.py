@@ -14,6 +14,7 @@ from main import (
     get_browser_category_rows,
     save_all_data,
     save_history,
+    OUT_DIR,
 )
 
 JST = timezone(timedelta(hours=9))
@@ -62,7 +63,15 @@ def main() -> None:
             try:
                 with all_data_path.open(newline="", encoding="utf-8-sig") as f:
                     header = next(csv.reader(f), [])
-                if "report_url" in header:
+                if "report_url" in header and (HISTORY_DIR / f"{day}.csv").exists():
+                    # Never treat positive-only or empty files as full daily data.
+                    saved = rows_from_saved_history(day)
+                    with all_data_path.open(newline="", encoding="utf-8-sig") as f:
+                        full = list(csv.DictReader(f))
+                    if not saved or len(full) < 250 or not any(int(r["diff"]) <= 0 for r in full):
+                        raise ValueError("incomplete daily file")
+                    if {(r["machine"], r["number"], r["diff"]) for r in saved} != {(r["machine"], int(r["number"]), int(r["diff"])) for r in full}:
+                        raise ValueError("history and all-machine data disagree")
                     skipped += 1
                     continue
             except Exception:
@@ -73,16 +82,33 @@ def main() -> None:
             try:
                 report_url = find_report_url(day, session)
                 rows = rows_from_saved_history(day)
-                if rows is None:
+                if rows is None or len(rows) < 250 or not any(row["diff"] <= 0 for row in rows):
                     rows, parsed_count = get_browser_category_rows(report_url)
                     save_history(rows, day)
                 else:
                     parsed_count = 0
-                    print(f"Reusing saved history for {day}: {len(rows)} rows")
+                    print(f"Reusing saved full history for {day}: {len(rows)} rows")
 
                 for row in rows:
                     row["graph_url"] = f"{report_url}?num={row['number']}"
                 save_all_data(rows, day, report_url)
+                # Recreate missing positive report without inventing historical events.
+                OUT_DIR.mkdir(parents=True, exist_ok=True)
+                report = OUT_DIR / f"{day}.md"
+                if not report.exists():
+                    grouped = {}
+                    for row in rows:
+                        if row["diff"] > 0:
+                            grouped.setdefault(row["machine"], []).append(row)
+                    lines = [f"# アイランド足利店｜{day} 前日プラス台", "",
+                             "※欠落データの復元版。新台・イベント情報は未確認。", ""]
+                    for machine, group in sorted(grouped.items(), key=lambda item: -max(r["diff"] for r in item[1])):
+                        lines.append(f"## {machine}")
+                        for row in sorted(group, key=lambda r: -r["diff"]):
+                            lines.append(f'- {row["number"]}番台 +{row["diff"]:,}枚　（過去30日で0回プラス差枚 ）')
+                        lines.append("")
+                    lines.append(f"データ元：{report_url}")
+                    report.write_text("\n".join(lines) + "\n", encoding="utf-8")
                 completed += 1
                 print(
                     f"Restored {day}: all_rows={len(rows)}, "
@@ -110,6 +136,7 @@ def main() -> None:
     )
     if failed:
         print("Restore failures:", " | ".join(failed))
+        raise RuntimeError(f"過去データ補完未完了: {len(failed)}日")
     if completed >= max_new_days:
         print("Restore paused at batch limit; remaining dates will be handled by later runs.")
 

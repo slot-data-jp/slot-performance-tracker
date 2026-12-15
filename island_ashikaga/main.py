@@ -18,6 +18,14 @@ OUT_DIR = Path("island_ashikaga/output")
 HISTORY_DIR = Path("island_ashikaga/history")
 ALL_DATA_DIR = Path("island_ashikaga/all_machines")
 EXCLUDE_KEYWORDS = ("ジャグラー", "沖ドキ")
+# Exact hall/date URLs confirmed in the public hall archive on 2026-12-15.
+KNOWN_REPORTS = {
+    "2026-11-17": "https://min-repo.com/3477440/",
+    "2026-11-29": "https://min-repo.com/3500602/",
+    "2026-12-08": "https://min-repo.com/3517658/",
+    "2026-12-12": "https://min-repo.com/3524883/",
+    "2026-12-13": "https://min-repo.com/3527792/",
+}
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -273,7 +281,14 @@ def get_browser_category_rows(report_url: str) -> tuple[list[dict], int]:
                     f"機種別データが不完全です（取得={parsed_count}台、"
                     f"機種リンク={len(links)}件、失敗={len(failed)}件）。"
                 )
-            unique = {(row["number"], row["machine"]): row for row in matches}
+            unique = {}
+            for row in matches:
+                key = row["number"]
+                if key in unique and unique[key] != row:
+                    raise RuntimeError(f"台番号重複・機種または差枚の不一致: {key}")
+                unique[key] = row
+            if len(unique) < 250:
+                raise RuntimeError(f"重複除外後の取得台数不足: {len(unique)}")
             result = sorted(unique.values(), key=lambda row: (-row["diff"], row["number"]))
             return result, parsed_count
         finally:
@@ -350,6 +365,9 @@ def find_report_url(target_date: str, session: requests.Session) -> str:
     """Find the exact date's report and verify its hall, using Chromium as fallback."""
     target = datetime.strptime(target_date, "%Y-%m-%d").date()
     date_label = f"{target.month}/{target.day}"
+    # A previously confirmed report does not depend on the ranking page.
+    if target_date in KNOWN_REPORTS:
+        return KNOWN_REPORTS[target_date]
     # Use the date-filtered Tochigi ranking page instead of the hall archive.
     # The hall archive can return an empty response from GitHub Actions even when
     # individual report pages remain available.

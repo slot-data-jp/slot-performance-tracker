@@ -3,10 +3,11 @@ from __future__ import annotations
 import csv
 import html as html_lib
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import markdown
+from urllib.parse import urlsplit, parse_qs, urlencode, urlunsplit
 
 ROOT = Path(__file__).resolve().parent
 REPORT_DIR = ROOT / "output"
@@ -47,11 +48,31 @@ article a{overflow-wrap:anywhere}footer{text-align:center;color:var(--muted);fon
 @media(max-width:600px){header{padding:24px 16px}.panel{padding:17px}.report-list{grid-template-columns:1fr 1fr}}
 """
 
+def machine_url(report_url: str, number: str) -> str:
+    parts = urlsplit(report_url)
+    if parts.scheme != "https" or parts.netloc != "min-repo.com" or not re.fullmatch(r"/\d+/", parts.path):
+        return ""
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode({"num": number}), ""))
+
+
+def coverage(day: str) -> str:
+    end = date.fromisoformat(day)
+    days = [(end - timedelta(days=i)).isoformat() for i in range(29, -1, -1)]
+    history = [d for d in days if (HISTORY_DIR / f"{d}.csv").exists()]
+    full = [d for d in days if (ALL_DATA_DIR / f"{d}.csv").exists()]
+    missing = [d for d in days if d not in history]
+    missing_full = [d for d in days if d not in full]
+    return (f'<p class="meta">過去30日：履歴 {len(history)}/30日・全台CSV {len(full)}/30日。'
+            f'未取得履歴：{", ".join(missing) or "なし"}。'
+            f'未取得全台CSV：{", ".join(missing_full) or "なし"}。'
+            '未取得日はプラス0回として確定しません。</p>')
+
+
 def page(title: str, body: str) -> str:
     return f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="アイランド足利店の差枚プラス台レポート">
-<style>{CSS}</style></head><body>{body}</body></html>"""
+<style>{CSS}</style></head><body>{body}<script>function reveal(){{const e=document.getElementById(location.hash.slice(1));if(e){{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true;e.scrollIntoView({{block:"center"}});}}}}window.addEventListener("hashchange",reveal);reveal();</script></body></html>"""
 
 
 def build_all_data_pages() -> str:
@@ -129,10 +150,8 @@ def build_all_data_pages() -> str:
                     if start <= hist_day <= day:
                         label = date.fromisoformat(hist_day).strftime("%-m/%-d")
                         target_url = report_urls_by_day.get(hist_day)
-                        if target_url:
-                            separator = "&" if "?" in target_url else "?"
-                            href = f'{target_url}{separator}num={row["number"]}'
-                        else:
+                        href = machine_url(target_url or "", row["number"])
+                        if not href:
                             href = f'./{hist_day}.html#machine-{html_lib.escape(row["number"], quote=True)}'
                         links.append(f'<a href="{html_lib.escape(href, quote=True)}">{label}　+{diff:,}枚</a>')
                 diff = int(row["diff"])
@@ -169,6 +188,7 @@ def build_all_data_pages() -> str:
 <section class="panel"><h2>{pretty}の台別データ</h2>
 <p class="meta">プラス・マイナス・0枚を掲載。各台の「過去データ」を押すと、過去30日以内に差枚プラスだった日付が表示されます。日付を押すと、その日のデータページを開きます。ジャグラー・沖ドキは集計対象外です。</p>
 {archive_note}
+{coverage(day)}
 <p class="meta">機種名を押すと、その機種に設置されている台番号と差枚がすべて表示されます。</p>
 <div class="machine-groups">{"".join(machine_sections)}</div>
 </section></main><footer>データ元：みんレポ</footer>"""
@@ -241,9 +261,8 @@ def enrich_report_history(raw: str, report_day: str) -> str:
                             report_url = item.get("report_url", "").strip()
                             break
             label = f'{date.fromisoformat(day).strftime("%-m/%-d")}（{number}番台）'
-            if report_url:
-                separator = "&" if "?" in report_url else "?"
-                href = f"{report_url}{separator}num={number}"
+            href = machine_url(report_url, number)
+            if href:
                 links.append(f'「[{label}]({href})」')
             else:
                 links.append(
@@ -301,7 +320,7 @@ def main() -> None:
                     if not month_groups or month_groups[-1][0] != month:
                         month_groups.append((month, []))
                 month_groups[-1][1].append(
-                    f'<a href="{html_lib.escape(url, quote=True)}">{display_label}</a>'
+                    f'<a href="{html_lib.escape(html_lib.unescape(url), quote=True)}">{display_label}</a>'
                 )
             dates = "".join(
                 f'<div class="history-month-group"><span class="history-month-label">{month}月</span>'
@@ -319,7 +338,7 @@ def main() -> None:
         html = machine_row.sub(render_machine, html)
         report_body = f"""<header><div class="wrap"><h1>アイランド足利店</h1><p>差枚プラス台レポート</p></div></header>
 <main><nav><a class="back" href="../index.html">← 日付一覧へ戻る</a></nav>
-<section class="panel"><div class="meta">{pretty}</div><article>{html}</article></section></main>
+<section class="panel"><div class="meta">{pretty}</div>{coverage(day)}<article>{html}</article></section></main>
 <footer>データ出典・グラフは各リンク先をご確認ください。</footer>"""
         (REPORTS_DIR / f"{day}.html").write_text(page(f"{pretty}｜アイランド足利店", report_body), encoding="utf-8")
         cards.append(f'<a class="report-link" href="reports/{day}.html"><strong>{pretty}</strong><span>プラス台 {positive_count}台 ／ レポートを見る →</span></a>')
@@ -330,7 +349,7 @@ def main() -> None:
         cards_html = "\n".join(cards)
     body = f"""<header><div class="wrap"><h1>アイランド足利店｜差枚データ</h1><p>日付ごとの差枚プラス台レポート</p></div></header>
 <main><section class="panel"><h2>レポート一覧</h2><p class="meta">日付を選ぶと、その日の機種別・台番号別の結果と過去30日のプラス履歴を確認できます。</p>
-<div class="report-list">{cards_html}</div></section>
+{coverage((datetime.now(timezone(timedelta(hours=9))).date() - timedelta(days=1)).isoformat())}<div class="report-list">{cards_html}</div></section>
 {all_data_section}
 <section class="panel"><p class="meta">※プラス台レポートと全台データは別ページで管理しています。数値やグラフの詳細は各参照元をご確認ください。</p></section></main>
 <footer>Island Ashikaga Slot Data</footer>"""

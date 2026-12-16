@@ -13,6 +13,7 @@ on:
       - "island_ashikaga/main.py"
       - "island_ashikaga/backfill_history.py"
       - "island_ashikaga/build_site.py"
+      - "island_ashikaga/osumitsuki.csv"
       - "island_ashikaga/requirements.txt"
 
 permissions:

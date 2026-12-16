@@ -277,8 +277,58 @@ def enrich_report_history(raw: str, report_day: str) -> str:
     return "\n".join(output) + "\n"
 
 
+def read_osumitsuki() -> dict[str, list[dict]]:
+    path = ROOT / "osumitsuki.csv"
+    result = {}
+    if path.is_file():
+        with path.open(newline="", encoding="utf-8-sig") as f:
+            for row in csv.DictReader(f):
+                day = date.fromisoformat(row["date"]).isoformat()
+                result.setdefault(day, []).append(row)
+    return result
+
+
+def osumitsuki_section(records: dict[str, list[dict]], day: str | None = None) -> str:
+    if day is not None and day not in records:
+        return ""
+    esc = html_lib.escape
+    sections = []
+    for event_day in ([day] if day else sorted(records, reverse=True)):
+        rows = records[event_day]
+        links = []
+        prefix = "../" if day else ""
+        if (REPORT_DIR / f"{event_day}.md").is_file():
+            links.append(f'<a href="{prefix}reports/{event_day}.html">差枚レポート</a>')
+        if (ALL_DIR / f"{event_day}.html").is_file():
+            links.append(f'<a href="{prefix}all/{event_day}.html">全台データ</a>')
+        entries = []
+        for row in rows:
+            machine = esc(row["machine"] or "対象機種未確認")
+            source = esc(row["source"])
+            url = row["source_url"]
+            source_html = source
+            if urlsplit(url).scheme == "https" and urlsplit(url).netloc:
+                source_html = f'<a href="{esc(url, quote=True)}">{source}</a>'
+            entries.append(
+                '<div style="padding:8px 0;border-top:1px solid var(--line)">'
+                f'<strong>{machine}</strong> <span class="meta">｜{esc(row["variant"])}｜{esc(row["status"])}</span>'
+                f'<div class="meta">{esc(row["notes"])}</div><div class="meta">出典：{source_html}</div></div>'
+            )
+        sections.append(
+            f'<div id="osumitsuki-{event_day}" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px">'
+            f'<strong>{event_day}</strong> <span class="meta">{" ／ ".join(links)}</span>'
+            f'{"".join(entries)}</div>'
+        )
+    title = "店長のお墨付き（開催履歴）" if day is None else "店長のお墨付き（当日の記録）"
+    return (f'<section class="panel" id="osumitsuki"><h2>{title}</h2>'
+            '<p class="meta">公開情報から確認できた記録のみ。未掲載日は非開催を意味しません。第三者の対象機種報告は店舗公式の設定確定情報ではありません。出典は投稿アーカイブの場合があります。</p>'
+            + ("".join(sections) or '<p class="meta">記録なし</p>') + '</section>')
+
+
 def main() -> None:
     all_data_section = build_all_data_pages()
+    osumitsuki = read_osumitsuki()
+    archive_section = osumitsuki_section(osumitsuki)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     reports = sorted(REPORT_DIR.glob("????-??-??.md"), reverse=True)
     cards = []
@@ -338,7 +388,7 @@ def main() -> None:
         html = machine_row.sub(render_machine, html)
         report_body = f"""<header><div class="wrap"><h1>アイランド足利店</h1><p>差枚プラス台レポート</p></div></header>
 <main><nav><a class="back" href="../index.html">← 日付一覧へ戻る</a></nav>
-<section class="panel"><div class="meta">{pretty}</div>{coverage(day)}<article>{html}</article></section></main>
+<section class="panel"><div class="meta">{pretty}</div>{coverage(day)}<article>{html}</article></section>{osumitsuki_section(osumitsuki, day)}</main>
 <footer>データ出典・グラフは各リンク先をご確認ください。</footer>"""
         (REPORTS_DIR / f"{day}.html").write_text(page(f"{pretty}｜アイランド足利店", report_body), encoding="utf-8")
         cards.append(f'<a class="report-link" href="reports/{day}.html"><strong>{pretty}</strong><span>プラス台 {positive_count}台 ／ レポートを見る →</span></a>')
@@ -350,6 +400,7 @@ def main() -> None:
     body = f"""<header><div class="wrap"><h1>アイランド足利店｜差枚データ</h1><p>日付ごとの差枚プラス台レポート</p></div></header>
 <main><section class="panel"><h2>レポート一覧</h2><p class="meta">日付を選ぶと、その日の機種別・台番号別の結果と過去30日のプラス履歴を確認できます。</p>
 {coverage((datetime.now(timezone(timedelta(hours=9))).date() - timedelta(days=1)).isoformat())}<div class="report-list">{cards_html}</div></section>
+{archive_section}
 {all_data_section}
 <section class="panel"><p class="meta">※プラス台レポートと全台データは別ページで管理しています。数値やグラフの詳細は各参照元をご確認ください。</p></section></main>
 <footer>Island Ashikaga Slot Data</footer>"""

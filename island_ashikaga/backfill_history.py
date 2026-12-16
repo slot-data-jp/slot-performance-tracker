@@ -11,7 +11,7 @@ from main import (
     ALL_DATA_DIR,
     HISTORY_DIR,
     find_report_url,
-    get_browser_category_rows,
+    collect_verified_report,
     save_all_data,
     save_history,
     OUT_DIR,
@@ -83,7 +83,7 @@ def main() -> None:
                 report_url = find_report_url(day, session)
                 rows = rows_from_saved_history(day)
                 if rows is None or len(rows) < 250 or not any(row["diff"] <= 0 for row in rows):
-                    rows, parsed_count = get_browser_category_rows(report_url)
+                    rows, parsed_count = collect_verified_report(report_url, day)
                     save_history(rows, day)
                 else:
                     parsed_count = 0

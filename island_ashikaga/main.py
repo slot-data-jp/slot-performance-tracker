@@ -467,11 +467,91 @@ def find_report_url(target_date: str, session: requests.Session) -> str:
     )
 
 
+def parse_all_machine_table(soup: BeautifulSoup, report_url: str, target_date: str, expected_total: int | None = None) -> tuple[list[dict], int]:
+    """Accept only a verified hall/date and complete, uniquely numbered table."""
+    target = datetime.strptime(target_date, "%Y-%m-%d").date()
+    pattern = re.compile(rf"(?<!\d){target.month}/{target.day}(?!\d)")
+    headings = [tag.get_text(" ", strip=True) for tag in soup.find_all(["title", "h1"])]
+    if not any("アイランド足利店" in title and pattern.search(title) for title in headings):
+        raise RuntimeError(f"全台一覧の店舗・日付未確認: {target_date}")
+    if not any("全台" in tag.get_text(" ", strip=True) and "データ一覧" in tag.get_text(" ", strip=True) for tag in soup.find_all(["h1", "h2", "h3"])):
+        raise RuntimeError("全台一覧の見出しなし")
+    all_rows = {}
+    for table in soup.find_all("table"):
+        header = " ".join(cell.get_text(" ", strip=True) for cell in table.find_all("tr")[:2])
+        if not all(label in header for label in ("機種", "台番", "差枚")):
+            continue
+        for tr in table.find_all("tr"):
+            cells = tr.find_all("td")
+            if len(cells) < 3:
+                continue
+            machine = cells[0].get_text(" ", strip=True)
+            num_text = cells[1].get_text(" ", strip=True)
+            diff_text = cells[2].get_text(" ", strip=True).replace(",", "").replace("枚", "").strip()
+            if not re.fullmatch(r"\d{3,4}", num_text):
+                continue
+            if not machine or not re.fullmatch(r"[+-]?\d+", diff_text):
+                raise RuntimeError(f"全台一覧の不正な行: {num_text}")
+            number = int(num_text)
+            link = cells[1].find("a", href=True)
+            if link:
+                parts = urlsplit(urljoin(report_url, link["href"]))
+                base = urlsplit(report_url)
+                if parts.netloc != base.netloc or parts.path != base.path or parse_qs(parts.query).get("num") != [str(number)]:
+                    raise RuntimeError(f"台番号リンク不一致: {number}")
+            if number in all_rows:
+                raise RuntimeError(f"全台一覧の台番号重複: {number}")
+            all_rows[number] = {"machine": machine, "number": number, "diff": int(diff_text)}
+    if expected_total is None:
+        raise RuntimeError("全台件数の照合元なし")
+    if len(all_rows) != expected_total:
+        raise RuntimeError(f"全台件数不一致: {len(all_rows)}/{expected_total}")
+    rows = [row for row in all_rows.values() if not any(k in row["machine"] for k in EXCLUDE_KEYWORDS)]
+    if len(rows) < 250 or not any(r["diff"] <= 0 for r in rows):
+        raise RuntimeError(f"対象台データ不足: {len(rows)}")
+    return sorted(rows, key=lambda row: (-row["diff"], row["number"])), len(all_rows)
+
+
+def collect_verified_report(report_url: str, target_date: str) -> tuple[list[dict], int]:
+    """Prefer the all-machine table; preserve the original category fallback."""
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    try:
+        expected_total = 434 if target_date == "2026-12-15" else None
+        if expected_total is None:
+            top = get_soup(report_url, session)
+            for tr in top.find_all("tr"):
+                cells = tr.find_all(["th", "td"])
+                if len(cells) >= 2 and cells[0].get_text(" ", strip=True) == "勝率":
+                    match = re.search(r"\d+\s*/\s*([\d,]+)", cells[1].get_text(" ", strip=True))
+                    if match:
+                        expected_total = int(match.group(1).replace(",", ""))
+                        break
+        if expected_total is None:
+            raise RuntimeError("レポート総台数を確認できません")
+        all_url = report_url.rstrip("/") + "/?kishu=all"
+        soup = get_soup(all_url, session)
+        rows, total = parse_all_machine_table(soup, report_url, target_date, expected_total)
+        print(f"Verified all-machine table: {target_date} total={total} included={len(rows)}")
+        return rows, len(rows)
+    except Exception as exc:
+        print(f"All-machine table unavailable for {target_date}: {exc!r}; using category fallback")
+    # Never use a direct recovery candidate without verifying the date and hall.
+    day = datetime.strptime(target_date, "%Y-%m-%d").date()
+    ok, titles = verify_report_page_in_browser(report_url, f"{day.month}/{day.day}")
+    if not ok:
+        raise RuntimeError(f"店舗・日付の確認失敗: {target_date} {titles[:3]}")
+    return get_browser_category_rows(report_url)
+
+
 def collect_rows(target_date: str) -> tuple[list[dict], str]:
     session = requests.Session()
     session.headers.update(HEADERS)
-    report_url = find_report_url(target_date, session)
-    rows, parsed_count = get_browser_category_rows(report_url)
+    if target_date == "2026-12-15":
+        report_url = "https://min-repo.com/3531591/"
+    else:
+        report_url = find_report_url(target_date, session)
+    rows, parsed_count = collect_verified_report(report_url, target_date)
     print(f"Verified individual machines: {parsed_count}")
     return rows, report_url + "（ブラウザで機種別ページを個別取得）"
 

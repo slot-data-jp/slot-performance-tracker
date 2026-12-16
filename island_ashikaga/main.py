@@ -365,7 +365,15 @@ def find_report_url(target_date: str, session: requests.Session) -> str:
     """Find the exact date's report and verify its hall, using Chromium as fallback."""
     target = datetime.strptime(target_date, "%Y-%m-%d").date()
     date_label = f"{target.month}/{target.day}"
-    # A previously confirmed report does not depend on the ranking page.
+    # A candidate URL is never accepted unless the hall and date match.
+    if target_date == "2026-12-15":
+        candidate = "https://min-repo.com/3531591/"
+        ok, titles = verify_report_page_in_browser(candidate, date_label)
+        if ok:
+            print(f"Verified recovery URL for {target_date}: {candidate}")
+            return candidate
+        print(f"Recovery URL not verified for {target_date}: {titles[:3]}")
+    # Previously verified report URLs do not depend on the ranking page.
     if target_date in KNOWN_REPORTS:
         return KNOWN_REPORTS[target_date]
     # Use the date-filtered Tochigi ranking page instead of the hall archive.
@@ -410,9 +418,8 @@ def find_report_url(target_date: str, session: requests.Session) -> str:
     candidates: list[str] = []
     for link in soup.find_all("a", href=True):
         label = re.sub(r"\\s+", "", link.get_text(" ", strip=True))
-        if date_pattern.search(label) and "アイランド足利店" not in label:
-            continue
-        if not date_pattern.search(label):
+        # The date-filtered ranking sometimes labels links with the hall only.
+        if "アイランド足利店" not in label:
             continue
         candidate = urljoin(ranking_url, link["href"])
         if urlsplit(candidate).netloc.endswith("min-repo.com") and candidate not in candidates:
@@ -853,28 +860,9 @@ def main() -> None:
     now = datetime.now(JST)
     target = (now.date() - timedelta(days=1)).isoformat()
 
-    # MinRepo may publish the previous day's report late. If yesterday is not
-    # listed yet, use the newest available report from the preceding 7 days
-    # instead of silently leaving the old report untouched.
-    last_error: Exception | None = None
-    for offset in range(0, 8):
-        candidate = (now.date() - timedelta(days=1 + offset)).isoformat()
-        try:
-            rows, source_url = collect_rows(candidate)
-            target = candidate
-            if offset:
-                print(
-                    f"Yesterday's report is not published yet; "
-                    f"using latest available report date {target}."
-                )
-            break
-        except RuntimeError as exc:
-            last_error = exc
-            print(f"Report unavailable for {candidate}: {exc}")
-    else:
-        raise RuntimeError(
-            "直近7日間のレポートを取得できませんでした。"
-        ) from last_error
+    # Never substitute an older report for yesterday. Scheduled retries
+    # handle publication delays; the previous published files remain untouched.
+    rows, source_url = collect_rows(target)
 
     report_url = source_url.split("（", 1)[0]
     all_rows = rows

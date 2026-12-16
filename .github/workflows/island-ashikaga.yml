@@ -2,7 +2,10 @@ name: Daily Island Ashikaga positive machines
 
 on:
   schedule:
-    - cron: "0 20 * * *"
+    - cron: "0 20 * * *"  # 05:00 JST
+    - cron: "0 23 * * *"  # 08:00 JST
+    - cron: "0 1 * * *"   # 10:00 JST
+    - cron: "0 3 * * *"   # 12:00 JST
   workflow_dispatch:
   push:
     paths:
@@ -19,7 +22,7 @@ permissions:
 
 concurrency:
   group: island-ashikaga-daily
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   collect:
@@ -29,7 +32,44 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Check whether a retry is needed
+        id: retry_gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          python - <<'PY'
+          import csv
+          import os
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+          root = Path("island_ashikaga")
+          target = datetime.now(timezone(timedelta(hours=9))).date() - timedelta(days=1)
+          retry = os.environ["EVENT_NAME"] == "schedule" and os.environ["SCHEDULE"] != "0 20 * * *"
+          def complete(day):
+              try:
+                  with (root / "all_machines" / f"{day}.csv").open(encoding="utf-8-sig", newline="") as f:
+                      full = list(csv.DictReader(f))
+                  with (root / "history" / f"{day}.csv").open(encoding="utf-8-sig", newline="") as f:
+                      history = list(csv.DictReader(f))
+                  key = lambda r: (r["machine"], int(r["number"]), int(r["diff"]))
+                  return (len(full) >= 250 and len({int(r["number"]) for r in full}) == len(full)
+                          and any(int(r["diff"]) <= 0 for r in full)
+                          and {key(r) for r in full} == {key(r) for r in history}
+                          and (root / "output" / f"{day}.md").is_file())
+              except (OSError, ValueError, KeyError):
+                  return False
+          daily_needed = not retry or not complete(target.isoformat())
+          history_needed = not retry or any(not complete((target - timedelta(days=i)).isoformat()) for i in range(1, 30))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print(f"daily_needed={str(daily_needed).lower()}", file=f)
+              print(f"history_needed={str(history_needed).lower()}", file=f)
+              print(f"needed={str(daily_needed or history_needed).lower()}", file=f)
+          print(f"Target {target}: daily_needed={daily_needed}, history_needed={history_needed}")
+          PY
+
       - name: Set up Python
+        if: steps.retry_gate.outputs.needed == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -37,12 +77,15 @@ jobs:
           cache-dependency-path: island_ashikaga/requirements.txt
 
       - name: Install dependencies
+        if: steps.retry_gate.outputs.needed == 'true'
         run: pip install -r island_ashikaga/requirements.txt
 
       - name: Install Chromium for browser fallback
+        if: steps.retry_gate.outputs.needed == 'true'
         run: python -m playwright install chromium
 
       - name: Install Markdown renderer
+        if: steps.retry_gate.outputs.needed == 'true'
         run: pip install markdown
 
       # [saved-history-rebuild] commits skip collection/backfill and rebuild Pages from saved history.
@@ -51,7 +94,7 @@ jobs:
       - name: Collect yesterday's positive machines
         id: collect_daily
         continue-on-error: true
-        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[saved-history-rebuild]')
+        if: steps.retry_gate.outputs.daily_needed == 'true' && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[saved-history-rebuild]'))
         timeout-minutes: 10
         run: |
           set -o pipefail
@@ -60,7 +103,7 @@ jobs:
       # Backfill only after the daily report; cap this optional step.
       - name: Backfill missing history for the previous 29 days
         id: backfill
-        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[saved-history-rebuild]')
+        if: steps.retry_gate.outputs.history_needed == 'true' && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[saved-history-rebuild]'))
         continue-on-error: true
         timeout-minutes: 35
         run: |
@@ -69,15 +112,17 @@ jobs:
           python island_ashikaga/backfill_history.py 2>&1 | tee -a island_ashikaga/output/latest-run.log
 
       - name: Build website from daily Markdown reports
+        if: steps.retry_gate.outputs.needed == 'true'
         run: python island_ashikaga/build_site.py
 
       - name: Upload website artifact
+        if: steps.retry_gate.outputs.needed == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
       - name: Commit report, history, and diagnostic log
-        if: always()
+        if: always() && steps.retry_gate.outputs.needed == 'true'
         run: |
           mkdir -p island_ashikaga/inventory island_ashikaga/all_machines
           git config user.name "github-actions[bot]"
@@ -93,11 +138,12 @@ jobs:
           fi
 
       - name: Deploy website to GitHub Pages
+        if: steps.retry_gate.outputs.needed == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
 
       - name: Check collection completeness
-        if: always()
+        if: always() && steps.retry_gate.outputs.needed == 'true'
         env:
           DAILY_OUTCOME: ${{ steps.collect_daily.outcome }}
           BACKFILL_OUTCOME: ${{ steps.backfill.outcome }}

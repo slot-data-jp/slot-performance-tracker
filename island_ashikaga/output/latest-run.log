@@ -1,25 +1,22 @@
-ERROR: みんレポの一覧ページをHTTP・Chromiumの両方で取得できませんでした。
-MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
-Recovery URL not verified for 2026-12-15: []
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-15 status= 200 bytes= 0 content_type= text/html; charset=UTF-8
+ERROR: 店舗・日付の確認失敗: 2026-12-15 []
+MinRepo HTTP diagnostic: url= https://min-repo.com/3531591/?kishu=all status= 200 bytes= 0 content_type= text/html; charset=UTF-8
 MinRepo HTTP response was empty; retrying with Chromium.
 MinRepo fallback access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Chromium page still empty; reload attempt 1/3
 Chromium page still empty; reload attempt 2/3
 Chromium page still empty; reload attempt 3/3
+All-machine table unavailable for 2026-12-15: RuntimeError('みんレポの一覧ページをHTTP・Chromiumの両方で取得できませんでした。'); using category fallback
+MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Traceback (most recent call last):
-  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 1030, in <module>
+  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 1110, in <module>
     main()
-  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 865, in main
+  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 945, in main
     rows, source_url = collect_rows(target)
                        ^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 473, in collect_rows
-    report_url = find_report_url(target_date, session)
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 387, in find_report_url
-    soup = get_soup(ranking_url, session)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 101, in get_soup
-    raise RuntimeError(
-RuntimeError: みんレポの一覧ページをHTTP・Chromiumの両方で取得できませんでした。
+  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 554, in collect_rows
+    rows, parsed_count = collect_verified_report(report_url, target_date)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 543, in collect_verified_report
+    raise RuntimeError(f"店舗・日付の確認失敗: {target_date} {titles[:3]}")
+RuntimeError: 店舗・日付の確認失敗: 2026-12-15 []
 Historical restore summary: batch_limit=29 completed=0 already_present=29 failed=0

@@ -38,7 +38,7 @@ article li{margin:0;padding:13px 15px;background:#f8fafc;border:1px solid var(--
 .machine-diff{font-size:19px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
 .machine-count{font-size:12px;color:var(--muted);background:#eaf1f8;border-radius:999px;padding:3px 9px}
 .past-data{min-width:112px}.past-data summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;padding:6px 10px;border:1px solid #dbe5f2;border-radius:8px;background:#fff;color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}.past-data summary::-webkit-details-marker{display:none}.past-data summary:after{content:"▾";font-size:11px}.past-data[open] summary:after{content:"▴"}.past-data-count{color:var(--muted);font-size:11px}.past-data-list{display:grid;gap:5px;min-width:150px;padding:8px;margin-top:5px;border:1px solid var(--line);border-radius:9px;background:#fff}.past-data-list a{font-size:12px;white-space:nowrap}
-.machine-groups{display:grid;gap:9px}.machine-group{border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden}.machine-group>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none;font-weight:750}.machine-group>summary::-webkit-details-marker{display:none}.machine-group>summary:after{content:"＋";color:var(--accent);font-size:16px}.machine-group[open]>summary:after{content:"－"}.machine-group-name{overflow-wrap:anywhere}.machine-group-count{flex:0 0 auto;padding:2px 9px;border-radius:999px;background:#eaf1f8;color:var(--muted);font-size:12px;font-weight:650}.machine-group-content{padding:0 10px 10px;overflow-x:auto}.machine-group table{width:100%;border-collapse:collapse;font-size:14px}.machine-group th,.machine-group td{padding:9px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}.machine-group th{color:var(--muted);font-size:12px}.machine-group td:nth-child(2){text-align:right;white-space:nowrap;font-weight:750;color:var(--green)}.history-month-group{display:flex;align-items:flex-start;gap:10px}
+.machine-groups{display:grid;gap:9px}.machine-group{border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden}.machine-group>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none;font-weight:750}.machine-group>summary::-webkit-details-marker{display:none}.machine-group>summary:after{content:"＋";color:var(--accent);font-size:16px}.machine-group[open]>summary:after{content:"－"}.machine-group-name{overflow-wrap:anywhere}.machine-group-count{flex:0 0 auto;padding:2px 9px;border-radius:999px;background:#eaf1f8;color:var(--muted);font-size:12px;font-weight:650}.machine-group-content{padding:0 10px 10px;overflow-x:auto}.machine-group table{width:100%;border-collapse:collapse;font-size:14px}.machine-group th,.machine-group td{padding:9px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}.machine-group th{color:var(--muted);font-size:12px}.machine-group td:nth-child(2),.machine-group td:nth-child(3){text-align:right;white-space:nowrap;font-weight:750;font-variant-numeric:tabular-nums}.diff-pos{color:var(--green)}.diff-neg{color:#c24141}.diff-zero{color:var(--muted)}.diff-days{display:block;font-size:11px;font-weight:400;color:var(--muted)}.machine-group th:nth-child(2),.machine-group th:nth-child(3){text-align:right}.history-month-group{display:flex;align-items:flex-start;gap:10px}
 .history-month-label{flex:0 0 42px;padding-top:4px;color:var(--muted);font-size:12px;font-weight:750}
 .history-month-dates{display:flex;flex:1;flex-wrap:wrap;gap:6px}
 .history-links a{display:inline-block;min-width:42px;padding:5px 10px;border:1px solid #dbe5f2;border-radius:8px;background:#fff;color:var(--accent);font-size:13px;font-weight:700;line-height:1.4;text-align:center;white-space:nowrap}
@@ -113,6 +113,32 @@ def monthly_archive(items: list[tuple[str, str]], *, grid: bool = True, empty: s
     return '<div class="month-archive">' + ("".join(blocks) or f'<p class="meta">{html_lib.escape(empty)}</p>') + '</div>'
 
 
+def build_diff_history(rows_by_day: dict[str, list[dict[str, str]]]) -> dict[tuple[str, str], dict[str, int]]:
+    """Use one observation per date and exact model/number; exclude ambiguous rows."""
+    history: dict[tuple[str, str], dict[str, int]] = {}
+    for day, rows in rows_by_day.items():
+        by_number: dict[str, set[tuple[str, int]]] = {}
+        for row in rows:
+            by_number.setdefault(row["number"], set()).add((row["machine"], int(row["diff"])))
+        for number, values in by_number.items():
+            if len(values) != 1:
+                continue
+            machine, diff = next(iter(values))
+            history.setdefault((machine, number), {})[day] = diff
+    return history
+
+
+def rolling_diff(history: dict[str, int], day: str) -> tuple[int, int]:
+    """Sum known daily net differences for the inclusive trailing 30 days."""
+    start = (date.fromisoformat(day) - timedelta(days=29)).isoformat()
+    values = [diff for hist_day, diff in history.items() if start <= hist_day <= day]
+    return sum(values), len(values)
+
+
+def diff_class(diff: int) -> str:
+    return "diff-pos" if diff > 0 else "diff-neg" if diff < 0 else "diff-zero"
+
+
 def build_all_data_pages() -> str:
     """Create daily machine tables and positive-day links from the preserved history CSVs."""
     ALL_DIR.mkdir(parents=True, exist_ok=True)
@@ -167,6 +193,7 @@ def build_all_data_pages() -> str:
             if any(int(row["diff"]) <= 0 for row in rows):
                 full_data_days.add(day)
 
+    diff_history = build_diff_history(rows_by_day)
     cards = []
     for day, rows in sorted(rows_by_day.items(), reverse=True):
         pretty = date.fromisoformat(day).strftime("%Y年%-m月%-d日")
@@ -197,6 +224,9 @@ def build_all_data_pages() -> str:
                         past_months.setdefault(hist_day[:7], []).append(link)
                 diff = int(row["diff"])
                 diff_text = f"{diff:+,}枚" if diff else "0枚"
+                total, known_days = rolling_diff(diff_history.get(key, {}), day)
+                total_text = (f"{total:+,}枚" if total else "0枚") if known_days else "—"
+                day_text = f"{known_days}/30日" if known_days == 30 else f"取得分 {known_days}/30日"
                 if links:
                     month_links = "".join(
                         f'<div class="past-month">{m[:4]}年{int(m[5:])}月</div>' + "".join(past_months[m])
@@ -212,14 +242,15 @@ def build_all_data_pages() -> str:
                 table_rows.append(
                     f'<tr id="machine-{html_lib.escape(row["number"], quote=True)}">'
                     f'<td>{html_lib.escape(row["number"])}番台</td>'
-                    f'<td style="text-align:right;white-space:nowrap">{diff_text}</td>'
+                    f'<td class="{diff_class(diff)}">{diff_text}</td>'
+                    f'<td class="{diff_class(total)}">{total_text}<span class="diff-days">{day_text}</span></td>'
                     f'<td>{past_data}</td>'
                     "</tr>"
                 )
             machine_sections.append(
                 f'<details class="machine-group"><summary><span class="machine-group-name">{html_lib.escape(machine)}</span>'
                 f'<span class="machine-group-count">{len(machine_rows)}台</span></summary>'
-                f'<div class="machine-group-content"><table><thead><tr><th>台番号</th><th>差枚</th><th>過去データ</th></tr></thead>'
+                f'<div class="machine-group-content"><table><thead><tr><th>台番号</th><th>当日差枚</th><th>過去30日累計差枚</th><th>過去データ</th></tr></thead>'
                 f'<tbody>{"".join(table_rows)}</tbody></table></div></details>'
             )
         archive_note = ""
@@ -234,7 +265,7 @@ def build_all_data_pages() -> str:
 <p class="meta">プラス・マイナス・0枚を掲載。各台の「過去データ」を押すと、過去30日以内に差枚プラスだった日付が表示されます。日付を押すと、その日のデータページを開きます。ジャグラー・沖ドキは集計対象外です。</p>
 {archive_note}
 {coverage(day)}
-<p class="meta">機種名を押すと、その機種に設置されている台番号と差枚がすべて表示されます。</p>
+<p class="meta">機種名を押すと、台番号ごとの当日差枚と過去30日累計差枚を表示します。累計は表示日を含む30日間のプラス・マイナス・0枚の合計です。同一機種・同一台番号のみを集計し、未取得日や機種が異なる日は0枚にせず、取得分の日数を併記します。</p>
 <div class="machine-groups">{"".join(machine_sections)}</div>
 </section></main><footer>データ元：みんレポ</footer>"""
         (ALL_DIR / f"{day}.html").write_text(
@@ -242,7 +273,7 @@ def build_all_data_pages() -> str:
         )
     return (
         '<section class="panel" id="all-data"><h2>全台データ（プラス・マイナス・0枚）</h2>'
-        '<p class="meta">日付を選ぶと台別差枚と、各台の「過去データ」から、過去30日以内に差枚プラスだった日付と各日のデータページを確認できます。</p>' +
+        '<p class="meta">日付を選ぶと当日の台別差枚と過去30日累計差枚を確認できます。「過去データ」から差枚プラスだった日付も確認できます。</p>' +
         monthly_archive(cards, empty="全台データはまだありません。") +
         '<p class="meta">※みんレポで取得できた機種・台が対象です。ジャグラー・沖ドキは除外しています。</p></section>'
     )

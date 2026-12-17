@@ -112,6 +112,10 @@ jobs:
           set -o pipefail
           python island_ashikaga/backfill_history.py 2>&1 | tee -a island_ashikaga/output/latest-run.log
 
+      - name: Test rolling difference calculation
+        if: steps.retry_gate.outputs.needed == 'true'
+        run: python island_ashikaga/test_rolling_diff.py
+
       - name: Build website from daily Markdown reports
         if: steps.retry_gate.outputs.needed == 'true'
         run: python island_ashikaga/build_site.py

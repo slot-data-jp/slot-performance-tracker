@@ -144,8 +144,31 @@ def diff_class(diff: int) -> str:
     return "diff-pos" if diff > 0 else "diff-neg" if diff < 0 else "diff-zero"
 
 
+def build_number_monthly_totals(rows_by_day: dict[str, list[dict[str, str]]], through: str) -> dict[str, dict[str, tuple[int, int]]]:
+    """One signed observation per number per day, irrespective of model."""
+    result: dict[str, dict[str, tuple[int, int]]] = {}
+    for day, rows in rows_by_day.items():
+        if not "2025-12-01" <= day <= through:
+            continue
+        values: dict[str, set[int]] = {}
+        for row in rows:
+            try:
+                number = str(int(row["number"]))
+                diff = int(row["diff"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            values.setdefault(number, set()).add(diff)
+        month = result.setdefault(day[:7], {})
+        for number, diffs in values.items():
+            if len(diffs) != 1:
+                continue
+            total, count = month.get(number, (0, 0))
+            month[number] = (total + next(iter(diffs)), count + 1)
+    return result
+
+
 def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_days: set[str]) -> str:
-    """Calendar-month totals, including retired models, independent of daily archive length."""
+    """Calendar-month totals per physical machine number, ignoring model changes."""
     archive = ROOT / "monthly_history"
     monthly_dir = SITE_DIR / "monthly"
     monthly_dir.mkdir(parents=True, exist_ok=True)
@@ -161,16 +184,8 @@ def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_
             verified[path.stem] = known
             if len(known) != len(rows):
                 partial_days.add(path.stem)
-    history = build_diff_history(verified)
-    by_month: dict[str, dict[str, list[tuple[str, int, int]]]] = {}
-    for (machine, number), days in history.items():
-        sums: dict[str, list[int]] = {}
-        for day, diff in days.items():
-            if day >= "2025-12-01":
-                sums.setdefault(day[:7], []).append(diff)
-        for month, values in sums.items():
-            by_month.setdefault(month, {}).setdefault(machine, []).append((number, sum(values), len(values)))
     yesterday = datetime.now(timezone(timedelta(hours=9))).date() - timedelta(days=1)
+    by_month = build_number_monthly_totals(verified, yesterday.isoformat())
     cursor = date(2025, 12, 1)
     cards = []
     while cursor <= yesterday:
@@ -183,19 +198,19 @@ def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_
         partial_note = f"うち{partial_count}日は一部台の差枚未取得。" if partial_count else ""
         status = "未取得" if not acquired else ("取得分のみ" if acquired < expected or partial_count else ("月途中" if month_end == yesterday and month_end.day < calendar.monthrange(cursor.year,cursor.month)[1] else "全日取得"))
         pretty = f"{cursor.year}年{cursor.month}月"
-        sections = []
-        for machine, entries in sorted(by_month.get(month, {}).items(), key=lambda item: (-len(item[1]),item[0])):
-            table_rows = []
-            for number, total, count in sorted(entries,key=lambda r:int(r[0])):
-                diff_text = f"{total:+,}枚" if total else "0枚"
-                table_rows.append(f'<tr><td>{html_lib.escape(number)}番台</td><td class="{diff_class(total)}">{diff_text}</td><td>{count}/{expected}日</td></tr>')
-            sections.append(f'<details class="machine-group"><summary><span class="machine-group-name">{html_lib.escape(machine)}</span><span class="machine-group-count">{len(entries)}台</span></summary><div class="machine-group-content"><table><thead><tr><th>台番号</th><th>月間累計差枚</th><th>取得日数</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div></details>')
-        contents = "".join(sections) or '<p class="meta">この月の全台データは未取得です。</p>'
-        body = f"""<header><div class="wrap"><h1>アイランド足利店｜月間累計差枚</h1><p>{pretty}</p></div></header><main><nav><a class="back" href="../index.html#monthly-data">← 月別一覧へ戻る</a></nav><section class="panel"><h2>{pretty}</h2><p class="meta">{status}・全台データ {acquired}/{expected}営業日。{closed_note} {partial_note} 未取得日は0枚にしません。月途中の入替・撤去台も機種と台番号を分けて掲載します。ジャグラー・沖ドキは除外。</p><div class="machine-groups">{contents}</div></section></main><footer>データ元：みんレポ</footer>"""
+        table_rows = []
+        for number, (total, count) in sorted(by_month.get(month, {}).items(), key=lambda item: int(item[0])):
+            diff_text = f"{total:+,}枚" if total else "0枚"
+            table_rows.append(f'<tr id="monthly-number-{number}"><td>{number}番台</td><td class="{diff_class(total)}">{diff_text}</td><td>{count}/{expected}日</td></tr>')
+        contents = (
+            f'<div class="machine-group"><div class="machine-group-content"><table><thead><tr><th>台番号</th><th>月間累計差枚</th><th>取得日数</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div></div>'
+            if table_rows else '<p class="meta">この月の全台データは未取得です。</p>'
+        )
+        body = f"""<header><div class="wrap"><h1>アイランド足利店｜月間累計差枚</h1><p>{pretty}</p></div></header><main><nav><a class="back" href="../index.html#monthly-data">← 月別一覧へ戻る</a></nav><section class="panel"><h2>{pretty}</h2><p class="meta">{status}・全台データ {acquired}/{expected}営業日。{closed_note} {partial_note} 未取得日は0枚にしません。機種の変更に関係なく、同じ台番号の差枚を合計します。ジャグラー・沖ドキの日別データは除外しています。</p><div class="machine-groups">{contents}</div></section></main><footer>データ元：みんレポ</footer>"""
         (monthly_dir/f"{month}.html").write_text(page(f"{pretty}｜月間累計差枚",body),encoding="utf-8")
         cards.append(f'<a class="report-link" href="monthly/{month}.html"><strong>{pretty}</strong><span>{status}・{acquired}/{expected}営業日取得</span></a>')
         cursor = date(cursor.year + (cursor.month==12), cursor.month%12+1, 1)
-    return '<section class="panel" id="monthly-data"><h2>月別累計差枚（2025年12月〜）</h2><p class="meta">月を選ぶと当時設置されていた各台の差枚合計を確認できます。未取得月も表示し、データ取得分のみを集計します。</p><div class="report-list">'+"".join(reversed(cards))+'</div></section>'
+    return '<section class="panel" id="monthly-data"><h2>月別累計差枚（2025年12月〜）</h2><p class="meta">月を選ぶと台番号順に差枚合計を確認できます。機種の入替があっても同じ台番号に合算します。未取得月も表示し、データ取得分のみを集計します。</p><div class="report-list">'+"".join(reversed(cards))+'</div></section>'
 
 
 def build_all_data_pages() -> str:

@@ -4,6 +4,7 @@ import csv
 import json
 import re
 import time
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -36,7 +37,7 @@ def pending_days():
     days = [(START + timedelta(days=i)).isoformat() for i in range(max(0, (end-START).days+1))]
     return sorted((d for d in days if not (ROOT/"all_machines"/f"{d}.csv").exists()
                    and not (ARCHIVE/f"{d}.csv").exists() and attempts.get(d,0)<3),
-                  key=lambda d: (attempts.get(d,0), d not in KNOWN, d))
+                  key=lambda d: (d not in KNOWN, attempts.get(d,0), d))
 
 def fetch(session, url):
     time.sleep(5)
@@ -94,6 +95,8 @@ def parse_full(top, full, day):
         raise ValueError("Full-table heading missing")
     rows={}
     for table in full.find_all("table"):
+        if table.find("table") is not None:
+            continue
         header=" ".join(tr.get_text(" ",strip=True) for tr in table.find_all("tr")[:2])
         if not all(k in header for k in ("機種","台番","差枚")):
             continue
@@ -102,12 +105,16 @@ def parse_full(top, full, day):
             if len(td)<3:
                 continue
             machine,num,diff=(x.get_text(" ",strip=True) for x in td[:3])
-            diff=diff.replace(",","").replace("枚","").strip()
+            num=unicodedata.normalize("NFKC",num).strip()
+            diff=unicodedata.normalize("NFKC",diff).replace("−","-").replace(",","").replace("枚","").strip()
             if not re.fullmatch(r"\d{3,4}",num):
                 continue
-            if not machine or not re.fullmatch(r"[+-]?\d+",diff) or int(num) in rows:
-                raise ValueError(f"Invalid or duplicate machine: {num}")
-            rows[int(num)]={"machine":machine,"number":int(num),"diff":int(diff)}
+            if not machine or not re.fullmatch(r"[+-]?\d+",diff):
+                raise ValueError(f"Invalid machine {num}: diff={diff!r}")
+            value={"machine":machine,"number":int(num),"diff":int(diff)}
+            if int(num) in rows and rows[int(num)] != value:
+                raise ValueError(f"Conflicting duplicate {num}: {rows[int(num)]!r} versus {value!r}")
+            rows[int(num)]=value
     if len(rows)!=expected:
         raise ValueError(f"Full table count mismatch {len(rows)}/{expected}")
     filtered=[r for r in rows.values() if not any(k in r["machine"] for k in EXCLUDE)]

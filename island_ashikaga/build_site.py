@@ -309,10 +309,21 @@ def osumitsuki_section(records: dict[str, list[dict]], day: str | None = None) -
             source_html = source
             if urlsplit(url).scheme == "https" and urlsplit(url).netloc:
                 source_html = f'<a href="{esc(url, quote=True)}">{source}</a>'
+            stats = []
+            for key, label, unit in (
+                ("lottery", "抽選", "人"), ("units", "設置", "台"),
+                ("wins", "プラス台", ""), ("rate", "勝率", ""),
+                ("games", "平均G", "G"), ("avg", "機種平均差枚", "枚"),
+                ("total", "店舗総差枚", "枚"), ("storeavg", "店舗平均差枚", "枚"),
+            ):
+                value = row.get(key, "")
+                if value and value != "未確認":
+                    stats.append(f"{label}：{esc(value)}{unit}")
+            stats_html = ('<div class="meta">Grok提供値：' + " ／ ".join(stats) + '</div>') if stats else ""
             entries.append(
                 '<div style="padding:8px 0;border-top:1px solid var(--line)">'
                 f'<strong>{machine}</strong> <span class="meta">｜{esc(row["variant"])}｜{esc(row["status"])}</span>'
-                f'<div class="meta">{esc(row["notes"])}</div><div class="meta">出典：{source_html}</div></div>'
+                f'{stats_html}<div class="meta">{esc(row["notes"])}</div><div class="meta">出典：{source_html}</div></div>'
             )
         sections.append(
             f'<div id="osumitsuki-{event_day}" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px">'
@@ -321,7 +332,7 @@ def osumitsuki_section(records: dict[str, list[dict]], day: str | None = None) -
         )
     title = "店長のお墨付き（開催履歴）" if day is None else "店長のお墨付き（当日の記録）"
     return (f'<section class="panel" id="osumitsuki"><h2>{title}</h2>'
-            '<p class="meta">公開情報から確認できた記録のみ。未掲載日は非開催を意味しません。第三者の対象機種報告は店舗公式の設定確定情報ではありません。出典は投稿アーカイブの場合があります。</p>'
+            '<p class="meta">Grok提供情報・第三者報告を含み、元投稿本文を独立確認できていない記録があります。未掲載日は非開催を意味しません。提供値は店舗公式の設定確定情報ではなく、実際の差枚データと異なる場合があります。</p>'
             + ("".join(sections) or '<p class="meta">記録なし</p>') + '</section>')
 
 

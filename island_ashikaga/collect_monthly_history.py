@@ -106,20 +106,32 @@ def parse_full(top, full, day):
                 continue
             machine,num,diff=(x.get_text(" ",strip=True) for x in td[:3])
             num=unicodedata.normalize("NFKC",num).strip()
-            diff=unicodedata.normalize("NFKC",diff).replace("−","-").replace(",","").replace("枚","").strip()
+            diff=unicodedata.normalize("NFKC",td[2].get_text("",strip=True)).replace("−","-").replace(",","").replace("枚","")
+            diff=re.sub(r"\s+","",diff)
             if not re.fullmatch(r"\d{3,4}",num):
                 continue
-            if not machine or not re.fullmatch(r"[+-]?\d+",diff):
+            if not machine:
+                raise ValueError(f"Missing machine name: {num}")
+            if re.fullmatch(r"[+-]?\d+",diff):
+                value={"machine":machine,"number":int(num),"diff":int(diff)}
+            elif diff in ("-", "—", "–", ""):
+                print(f"Missing signed value: {num}; cell={str(td[2])[:240]!r}")
+                value={"machine":machine,"number":int(num),"diff":None}
+            else:
                 raise ValueError(f"Invalid machine {num}: diff={diff!r}")
-            value={"machine":machine,"number":int(num),"diff":int(diff)}
-            if int(num) in rows and rows[int(num)] != value:
-                raise ValueError(f"Conflicting duplicate {num}: {rows[int(num)]!r} versus {value!r}")
+            old=rows.get(int(num))
+            if old is not None:
+                if old["machine"] != machine or (old["diff"] is not None and value["diff"] is not None and old["diff"] != value["diff"]):
+                    raise ValueError(f"Conflicting duplicate {num}: {old!r} versus {value!r}")
+                if value["diff"] is None:
+                    continue
             rows[int(num)]=value
-    if len(rows)!=expected:
-        raise ValueError(f"Full table count mismatch {len(rows)}/{expected}")
+    numeric_count=sum(r["diff"] is not None for r in rows.values())
+    if expected not in (len(rows), numeric_count):
+        raise ValueError(f"Full table count mismatch rows={len(rows)} numeric={numeric_count} expected={expected}")
     filtered=[r for r in rows.values() if not any(k in r["machine"] for k in EXCLUDE)]
-    if not filtered or not any(r["diff"]<=0 for r in filtered):
-        raise ValueError("No verified full signed data")
+    if not filtered or not any(r["diff"] is not None and r["diff"]<=0 for r in filtered):
+        raise ValueError("No verified signed data")
     return filtered
 
 def main():
@@ -143,7 +155,8 @@ def main():
                     writer.writerows(dict(r,report_url=url) for r in rows)
                 temp.replace(path)
                 attempts.pop(day,None)
-                print(f"Historical saved {day}: {len(rows)} machines")
+                missing=sum(r["diff"] is None for r in rows)
+                print(f"Historical saved {day}: {len(rows)} machines; missing signed values={missing}")
             except StopBatch as exc:
                 print(f"Stopped batch without retry: {exc}")
                 break

@@ -120,7 +120,11 @@ def build_diff_history(rows_by_day: dict[str, list[dict[str, str]]]) -> dict[tup
     for day, rows in rows_by_day.items():
         by_number: dict[str, set[tuple[str, int]]] = {}
         for row in rows:
-            by_number.setdefault(row["number"], set()).add((row["machine"], int(row["diff"])))
+            try:
+                diff = int(row["diff"])
+            except (ValueError, TypeError):
+                continue
+            by_number.setdefault(row["number"], set()).add((row["machine"], diff))
         for number, values in by_number.items():
             if len(values) != 1:
                 continue
@@ -146,13 +150,17 @@ def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_
     monthly_dir = SITE_DIR / "monthly"
     monthly_dir.mkdir(parents=True, exist_ok=True)
     verified = {d: rows_by_day[d] for d in full_data_days if d in rows_by_day}
+    partial_days = set()
     for path in sorted(archive.glob("????-??-??.csv")):
         if path.stem in verified:
             continue
         with path.open(newline="", encoding="utf-8-sig") as f:
             rows = list(csv.DictReader(f))
-        if rows and any(int(row["diff"]) <= 0 for row in rows):
-            verified[path.stem] = rows
+        known = [row for row in rows if re.fullmatch(r"[+-]?\d+", row.get("diff") or "")]
+        if known and any(int(row["diff"]) <= 0 for row in known):
+            verified[path.stem] = known
+            if len(known) != len(rows):
+                partial_days.add(path.stem)
     history = build_diff_history(verified)
     by_month: dict[str, dict[str, list[tuple[str, int, int]]]] = {}
     for (machine, number), days in history.items():
@@ -171,7 +179,9 @@ def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_
         expected = month_end.day - (25 if month == "2025-12" else 0)
         closed_note = "2025年12月1日〜25日は改装休業。26日リニューアルオープン。" if month == "2025-12" else ""
         acquired = sum(d.startswith(month+"-") and d <= month_end.isoformat() for d in verified)
-        status = "未取得" if not acquired else ("取得分のみ" if acquired < expected else ("月途中" if month_end == yesterday and month_end.day < calendar.monthrange(cursor.year,cursor.month)[1] else "全日取得"))
+        partial_count = sum(d.startswith(month+"-") and d <= month_end.isoformat() for d in partial_days)
+        partial_note = f"うち{partial_count}日は一部台の差枚未取得。" if partial_count else ""
+        status = "未取得" if not acquired else ("取得分のみ" if acquired < expected or partial_count else ("月途中" if month_end == yesterday and month_end.day < calendar.monthrange(cursor.year,cursor.month)[1] else "全日取得"))
         pretty = f"{cursor.year}年{cursor.month}月"
         sections = []
         for machine, entries in sorted(by_month.get(month, {}).items(), key=lambda item: (-len(item[1]),item[0])):
@@ -181,7 +191,7 @@ def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_
                 table_rows.append(f'<tr><td>{html_lib.escape(number)}番台</td><td class="{diff_class(total)}">{diff_text}</td><td>{count}/{expected}日</td></tr>')
             sections.append(f'<details class="machine-group"><summary><span class="machine-group-name">{html_lib.escape(machine)}</span><span class="machine-group-count">{len(entries)}台</span></summary><div class="machine-group-content"><table><thead><tr><th>台番号</th><th>月間累計差枚</th><th>取得日数</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div></details>')
         contents = "".join(sections) or '<p class="meta">この月の全台データは未取得です。</p>'
-        body = f"""<header><div class="wrap"><h1>アイランド足利店｜月間累計差枚</h1><p>{pretty}</p></div></header><main><nav><a class="back" href="../index.html#monthly-data">← 月別一覧へ戻る</a></nav><section class="panel"><h2>{pretty}</h2><p class="meta">{status}・全台データ {acquired}/{expected}営業日。{closed_note} 未取得日は0枚にしません。月途中の入替・撤去台も機種と台番号を分けて掲載します。ジャグラー・沖ドキは除外。</p><div class="machine-groups">{contents}</div></section></main><footer>データ元：みんレポ</footer>"""
+        body = f"""<header><div class="wrap"><h1>アイランド足利店｜月間累計差枚</h1><p>{pretty}</p></div></header><main><nav><a class="back" href="../index.html#monthly-data">← 月別一覧へ戻る</a></nav><section class="panel"><h2>{pretty}</h2><p class="meta">{status}・全台データ {acquired}/{expected}営業日。{closed_note} {partial_note} 未取得日は0枚にしません。月途中の入替・撤去台も機種と台番号を分けて掲載します。ジャグラー・沖ドキは除外。</p><div class="machine-groups">{contents}</div></section></main><footer>データ元：みんレポ</footer>"""
         (monthly_dir/f"{month}.html").write_text(page(f"{pretty}｜月間累計差枚",body),encoding="utf-8")
         cards.append(f'<a class="report-link" href="monthly/{month}.html"><strong>{pretty}</strong><span>{status}・{acquired}/{expected}営業日取得</span></a>')
         cursor = date(cursor.year + (cursor.month==12), cursor.month%12+1, 1)

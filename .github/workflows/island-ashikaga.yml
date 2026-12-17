@@ -71,7 +71,7 @@ jobs:
           archive = root / "monthly_history"
           state = archive / "attempts.json"
           attempts = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
-          first = date(2025, 12, 1)
+          first = date(2025, 12, 26)
           cutoff = target - timedelta(days=29)
           archive_needed = any(not (root/"all_machines"/f"{day}.csv").exists()
                                and not (archive/f"{day}.csv").exists() and attempts.get(day,0)<3

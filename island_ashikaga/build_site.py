@@ -168,9 +168,10 @@ def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_
     while cursor <= yesterday:
         month = cursor.strftime("%Y-%m")
         month_end = min(yesterday, date(cursor.year, cursor.month, calendar.monthrange(cursor.year, cursor.month)[1]))
-        expected = month_end.day
+        expected = month_end.day - (25 if month == "2025-12" else 0)
+        closed_note = "2025年12月1日〜25日は改装休業。26日リニューアルオープン。" if month == "2025-12" else ""
         acquired = sum(d.startswith(month+"-") and d <= month_end.isoformat() for d in verified)
-        status = "未取得" if not acquired else ("取得分のみ" if acquired < expected else ("月途中" if month_end == yesterday and expected < calendar.monthrange(cursor.year,cursor.month)[1] else "全日取得"))
+        status = "未取得" if not acquired else ("取得分のみ" if acquired < expected else ("月途中" if month_end == yesterday and month_end.day < calendar.monthrange(cursor.year,cursor.month)[1] else "全日取得"))
         pretty = f"{cursor.year}年{cursor.month}月"
         sections = []
         for machine, entries in sorted(by_month.get(month, {}).items(), key=lambda item: (-len(item[1]),item[0])):
@@ -180,9 +181,9 @@ def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_
                 table_rows.append(f'<tr><td>{html_lib.escape(number)}番台</td><td class="{diff_class(total)}">{diff_text}</td><td>{count}/{expected}日</td></tr>')
             sections.append(f'<details class="machine-group"><summary><span class="machine-group-name">{html_lib.escape(machine)}</span><span class="machine-group-count">{len(entries)}台</span></summary><div class="machine-group-content"><table><thead><tr><th>台番号</th><th>月間累計差枚</th><th>取得日数</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div></details>')
         contents = "".join(sections) or '<p class="meta">この月の全台データは未取得です。</p>'
-        body = f"""<header><div class="wrap"><h1>アイランド足利店｜月間累計差枚</h1><p>{pretty}</p></div></header><main><nav><a class="back" href="../index.html#monthly-data">← 月別一覧へ戻る</a></nav><section class="panel"><h2>{pretty}</h2><p class="meta">{status}・全台データ {acquired}/{expected}日。未取得日は0枚にしません。月途中の入替・撤去台も機種と台番号を分けて掲載します。ジャグラー・沖ドキは除外。</p><div class="machine-groups">{contents}</div></section></main><footer>データ元：みんレポ</footer>"""
+        body = f"""<header><div class="wrap"><h1>アイランド足利店｜月間累計差枚</h1><p>{pretty}</p></div></header><main><nav><a class="back" href="../index.html#monthly-data">← 月別一覧へ戻る</a></nav><section class="panel"><h2>{pretty}</h2><p class="meta">{status}・全台データ {acquired}/{expected}営業日。{closed_note} 未取得日は0枚にしません。月途中の入替・撤去台も機種と台番号を分けて掲載します。ジャグラー・沖ドキは除外。</p><div class="machine-groups">{contents}</div></section></main><footer>データ元：みんレポ</footer>"""
         (monthly_dir/f"{month}.html").write_text(page(f"{pretty}｜月間累計差枚",body),encoding="utf-8")
-        cards.append(f'<a class="report-link" href="monthly/{month}.html"><strong>{pretty}</strong><span>{status}・{acquired}/{expected}日取得</span></a>')
+        cards.append(f'<a class="report-link" href="monthly/{month}.html"><strong>{pretty}</strong><span>{status}・{acquired}/{expected}営業日取得</span></a>')
         cursor = date(cursor.year + (cursor.month==12), cursor.month%12+1, 1)
     return '<section class="panel" id="monthly-data"><h2>月別累計差枚（2025年12月〜）</h2><p class="meta">月を選ぶと当時設置されていた各台の差枚合計を確認できます。未取得月も表示し、データ取得分のみを集計します。</p><div class="report-list">'+"".join(reversed(cards))+'</div></section>'
 

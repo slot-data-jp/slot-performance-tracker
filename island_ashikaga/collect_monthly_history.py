@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent
 ARCHIVE = ROOT / "monthly_history"
-START = date(2025, 12, 1)
+START = date(2025, 12, 26)  # Reopened after renovation; Dec 1–25 closed.
 JST = timezone(timedelta(hours=9))
 STATE = ARCHIVE / "attempts.json"
 KNOWN = {

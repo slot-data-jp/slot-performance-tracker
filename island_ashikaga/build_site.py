@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import calendar
 import html as html_lib
 import re
 from datetime import date, datetime, timedelta, timezone
@@ -139,6 +140,53 @@ def diff_class(diff: int) -> str:
     return "diff-pos" if diff > 0 else "diff-neg" if diff < 0 else "diff-zero"
 
 
+def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_days: set[str]) -> str:
+    """Calendar-month totals, including retired models, independent of daily archive length."""
+    archive = ROOT / "monthly_history"
+    monthly_dir = SITE_DIR / "monthly"
+    monthly_dir.mkdir(parents=True, exist_ok=True)
+    verified = {d: rows_by_day[d] for d in full_data_days if d in rows_by_day}
+    for path in sorted(archive.glob("????-??-??.csv")):
+        if path.stem in verified:
+            continue
+        with path.open(newline="", encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        if rows and any(int(row["diff"]) <= 0 for row in rows):
+            verified[path.stem] = rows
+    history = build_diff_history(verified)
+    by_month: dict[str, dict[str, list[tuple[str, int, int]]]] = {}
+    for (machine, number), days in history.items():
+        sums: dict[str, list[int]] = {}
+        for day, diff in days.items():
+            if day >= "2025-12-01":
+                sums.setdefault(day[:7], []).append(diff)
+        for month, values in sums.items():
+            by_month.setdefault(month, {}).setdefault(machine, []).append((number, sum(values), len(values)))
+    yesterday = datetime.now(timezone(timedelta(hours=9))).date() - timedelta(days=1)
+    cursor = date(2025, 12, 1)
+    cards = []
+    while cursor <= yesterday:
+        month = cursor.strftime("%Y-%m")
+        month_end = min(yesterday, date(cursor.year, cursor.month, calendar.monthrange(cursor.year, cursor.month)[1]))
+        expected = month_end.day
+        acquired = sum(d.startswith(month+"-") and d <= month_end.isoformat() for d in verified)
+        status = "未取得" if not acquired else ("取得分のみ" if acquired < expected else ("月途中" if month_end == yesterday and expected < calendar.monthrange(cursor.year,cursor.month)[1] else "全日取得"))
+        pretty = f"{cursor.year}年{cursor.month}月"
+        sections = []
+        for machine, entries in sorted(by_month.get(month, {}).items(), key=lambda item: (-len(item[1]),item[0])):
+            table_rows = []
+            for number, total, count in sorted(entries,key=lambda r:int(r[0])):
+                diff_text = f"{total:+,}枚" if total else "0枚"
+                table_rows.append(f'<tr><td>{html_lib.escape(number)}番台</td><td class="{diff_class(total)}">{diff_text}</td><td>{count}/{expected}日</td></tr>')
+            sections.append(f'<details class="machine-group"><summary><span class="machine-group-name">{html_lib.escape(machine)}</span><span class="machine-group-count">{len(entries)}台</span></summary><div class="machine-group-content"><table><thead><tr><th>台番号</th><th>月間累計差枚</th><th>取得日数</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div></details>')
+        contents = "".join(sections) or '<p class="meta">この月の全台データは未取得です。</p>'
+        body = f"""<header><div class="wrap"><h1>アイランド足利店｜月間累計差枚</h1><p>{pretty}</p></div></header><main><nav><a class="back" href="../index.html#monthly-data">← 月別一覧へ戻る</a></nav><section class="panel"><h2>{pretty}</h2><p class="meta">{status}・全台データ {acquired}/{expected}日。未取得日は0枚にしません。月途中の入替・撤去台も機種と台番号を分けて掲載します。ジャグラー・沖ドキは除外。</p><div class="machine-groups">{contents}</div></section></main><footer>データ元：みんレポ</footer>"""
+        (monthly_dir/f"{month}.html").write_text(page(f"{pretty}｜月間累計差枚",body),encoding="utf-8")
+        cards.append(f'<a class="report-link" href="monthly/{month}.html"><strong>{pretty}</strong><span>{status}・{acquired}/{expected}日取得</span></a>')
+        cursor = date(cursor.year + (cursor.month==12), cursor.month%12+1, 1)
+    return '<section class="panel" id="monthly-data"><h2>月別累計差枚（2025年12月〜）</h2><p class="meta">月を選ぶと当時設置されていた各台の差枚合計を確認できます。未取得月も表示し、データ取得分のみを集計します。</p><div class="report-list">'+"".join(reversed(cards))+'</div></section>'
+
+
 def build_all_data_pages() -> str:
     """Create daily machine tables and positive-day links from the preserved history CSVs."""
     ALL_DIR.mkdir(parents=True, exist_ok=True)
@@ -193,6 +241,7 @@ def build_all_data_pages() -> str:
             if any(int(row["diff"]) <= 0 for row in rows):
                 full_data_days.add(day)
 
+    monthly_section = build_monthly_pages(rows_by_day, full_data_days)
     diff_history = build_diff_history(rows_by_day)
     cards = []
     for day, rows in sorted(rows_by_day.items(), reverse=True):
@@ -260,7 +309,7 @@ def build_all_data_pages() -> str:
                 'マイナス・0枚の台データは保存されていません。</p>'
             )
         body = f"""<header><div class="wrap"><h1>アイランド足利店｜全台差枚データ</h1><p>{pretty}</p></div></header>
-<main><nav><a class="back" href="../index.html">← 日付一覧へ戻る</a></nav>
+<main><nav><a class="back" href="../index.html">← 日付一覧へ戻る</a> <a class="back" href="../monthly/{day[:7]}.html">この月の累計差枚</a></nav>
 <section class="panel"><h2>{pretty}の台別データ</h2>
 <p class="meta">プラス・マイナス・0枚を掲載。各台の「過去データ」を押すと、過去30日以内に差枚プラスだった日付が表示されます。日付を押すと、その日のデータページを開きます。ジャグラー・沖ドキは集計対象外です。</p>
 {archive_note}
@@ -275,7 +324,7 @@ def build_all_data_pages() -> str:
         '<section class="panel" id="all-data"><h2>全台データ（プラス・マイナス・0枚）</h2>'
         '<p class="meta">日付を選ぶと当日の台別差枚と過去30日累計差枚を確認できます。「過去データ」から差枚プラスだった日付も確認できます。</p>' +
         monthly_archive(cards, empty="全台データはまだありません。") +
-        '<p class="meta">※みんレポで取得できた機種・台が対象です。ジャグラー・沖ドキは除外しています。</p></section>'
+        '<p class="meta">※みんレポで取得できた機種・台が対象です。ジャグラー・沖ドキは除外しています。</p></section>' + monthly_section
     )
 
 
@@ -492,7 +541,7 @@ def main() -> None:
 
     cards_html = monthly_archive(cards, empty="レポートはまだありません。")
     body = f"""<header><div class="wrap"><h1>アイランド足利店｜差枚データ</h1><p>日付ごとの差枚プラス台レポート</p></div></header>
-<main><nav class="quick-nav"><a href="#reports">レポート一覧</a><a href="#osumitsuki">店長のお墨付き</a><a href="#all-data">全台データ</a></nav><section class="panel" id="reports"><h2>レポート一覧</h2><p class="meta">日付を選ぶと、その日の機種別・台番号別の結果と過去30日のプラス履歴を確認できます。</p>
+<main><nav class="quick-nav"><a href="#reports">レポート一覧</a><a href="#osumitsuki">店長のお墨付き</a><a href="#all-data">全台データ</a><a href="#monthly-data">月別累計差枚</a></nav><section class="panel" id="reports"><h2>レポート一覧</h2><p class="meta">日付を選ぶと、その日の機種別・台番号別の結果と過去30日のプラス履歴を確認できます。</p>
 {coverage((datetime.now(timezone(timedelta(hours=9))).date() - timedelta(days=1)).isoformat())}{cards_html}</section>
 {archive_section}
 {all_data_section}

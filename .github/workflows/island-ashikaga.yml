@@ -13,6 +13,7 @@ on:
       - "island_ashikaga/main.py"
       - "island_ashikaga/backfill_history.py"
       - "island_ashikaga/build_site.py"
+      - "island_ashikaga/collect_monthly_history.py"
       - "island_ashikaga/osumitsuki.csv"
       - "island_ashikaga/requirements.txt"
 
@@ -62,10 +63,24 @@ jobs:
                   return False
           daily_needed = not retry or not complete(target.isoformat())
           history_needed = not retry or any(not complete((target - timedelta(days=i)).isoformat()) for i in range(1, 30))
+          import sys
+          sys.path.insert(0, str(root))
+          # Archive needs only stdlib for this gate; dependencies are installed later.
+          import json
+          from datetime import date
+          archive = root / "monthly_history"
+          state = archive / "attempts.json"
+          attempts = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
+          first = date(2025, 12, 1)
+          cutoff = target - timedelta(days=29)
+          archive_needed = any(not (root/"all_machines"/f"{day}.csv").exists()
+                               and not (archive/f"{day}.csv").exists() and attempts.get(day,0)<3
+                               for day in ((first+timedelta(days=i)).isoformat() for i in range(max(0,(cutoff-first).days+1))))
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print(f"archive_needed={str(archive_needed).lower()}", file=f)
               print(f"daily_needed={str(daily_needed).lower()}", file=f)
               print(f"history_needed={str(history_needed).lower()}", file=f)
-              print(f"needed={str(daily_needed or history_needed).lower()}", file=f)
+              print(f"needed={str(daily_needed or history_needed or archive_needed).lower()}", file=f)
           print(f"Target {target}: daily_needed={daily_needed}, history_needed={history_needed}")
           PY
 
@@ -112,6 +127,12 @@ jobs:
           set -o pipefail
           python island_ashikaga/backfill_history.py 2>&1 | tee -a island_ashikaga/output/latest-run.log
 
+      - name: Collect bounded monthly historical batch
+        if: steps.retry_gate.outputs.archive_needed == 'true'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python island_ashikaga/collect_monthly_history.py
+
       - name: Test rolling difference calculation
         if: steps.retry_gate.outputs.needed == 'true'
         run: python island_ashikaga/test_rolling_diff.py
@@ -133,6 +154,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add island_ashikaga/output/*.md island_ashikaga/history/ island_ashikaga/inventory/ island_ashikaga/all_machines/
+          if [ -d island_ashikaga/monthly_history ]; then git add island_ashikaga/monthly_history/; fi
           if [ -f island_ashikaga/output/latest-run.log ]; then git add island_ashikaga/output/latest-run.log; fi
           if git diff --cached --quiet; then
             echo "No changes to commit"

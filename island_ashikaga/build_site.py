@@ -44,6 +44,25 @@ article li{margin:0;padding:13px 15px;background:#f8fafc;border:1px solid var(--
 .history-links a{display:inline-block;min-width:42px;padding:5px 10px;border:1px solid #dbe5f2;border-radius:8px;background:#fff;color:var(--accent);font-size:13px;font-weight:700;line-height:1.4;text-align:center;white-space:nowrap}
 .history-links a:hover{border-color:var(--accent);background:#eff6ff;text-decoration:none}
 @media(max-width:600px){.history-month-group{gap:7px}.history-month-label{flex-basis:36px}.history-links a{min-width:40px;padding:5px 8px}}
+.month-archive{display:grid;gap:10px;margin-top:12px}
+.month-block{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.month-block>summary{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;list-style:none;background:#f1f5f9;font-weight:750}
+.month-block>summary::-webkit-details-marker{display:none}
+.month-block>summary:after{content:"＋";margin-left:auto;color:var(--accent)}
+.month-block[open]>summary:after{content:"－"}
+.month-count{font-size:12px;font-weight:600;color:var(--muted)}
+.month-content{padding:12px}
+.month-content>.event-day:first-child{margin-top:0}
+.event-day{padding:12px;border:1px solid var(--line);border-radius:10px;margin:10px 0 0}
+.event-date{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.event-machine{padding:10px 0;border-top:1px solid var(--line)}
+.event-variant{display:inline-block;background:#edf2f7;border-radius:6px;font-size:12px;padding:2px 7px;color:#475569;margin-left:6px}
+.event-stats{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13px;margin-top:4px;color:#475569}
+.event-stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.event-store{background:#f8fafc;border-radius:8px;padding:7px 9px;margin-bottom:8px}
+.past-month{font-size:12px;font-weight:750;color:var(--muted);margin-top:4px}
+.quick-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.quick-nav a{padding:7px 12px;border:1px solid #dbe5f2;border-radius:8px;background:#fff;font-size:13px;font-weight:700}
 article a{overflow-wrap:anywhere}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 @media(max-width:600px){header{padding:24px 16px}.panel{padding:17px}.report-list{grid-template-columns:1fr 1fr}}
 """
@@ -73,6 +92,25 @@ def page(title: str, body: str) -> str:
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="アイランド足利店の差枚プラス台レポート">
 <style>{CSS}</style></head><body>{body}<script>function reveal(){{const e=document.getElementById(location.hash.slice(1));if(e){{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true;e.scrollIntoView({{block:"center"}});}}}}window.addEventListener("hashchange",reveal);reveal();</script></body></html>"""
+
+
+def monthly_archive(items: list[tuple[str, str]], *, grid: bool = True, empty: str = "データはまだありません。") -> str:
+    """Group dated cards by year and month, newest month expanded initially."""
+    months: dict[str, list[str]] = {}
+    for day, content in sorted(items, key=lambda item: item[0], reverse=True):
+        date.fromisoformat(day)
+        months.setdefault(day[:7], []).append(content)
+    blocks = []
+    for index, (month, contents) in enumerate(months.items()):
+        year, number = month.split("-")
+        open_attr = " open" if index == 0 else ""
+        inner_class = "month-content report-list" if grid else "month-content"
+        blocks.append(
+            f'<details class="month-block"{open_attr}><summary>'
+            f'<span>{year}年{int(number)}月</span><span class="month-count">{len(contents)}日分</span></summary>'
+            f'<div class="{inner_class}">{"".join(contents)}</div></details>'
+        )
+    return '<div class="month-archive">' + ("".join(blocks) or f'<p class="meta">{html_lib.escape(empty)}</p>') + '</div>'
 
 
 def build_all_data_pages() -> str:
@@ -132,10 +170,10 @@ def build_all_data_pages() -> str:
     cards = []
     for day, rows in sorted(rows_by_day.items(), reverse=True):
         pretty = date.fromisoformat(day).strftime("%Y年%-m月%-d日")
-        cards.append(
+        cards.append((day,
             f'<a class="report-link" href="all/{day}.html"><strong>{pretty}</strong>'
             f'<span>取得 {len(rows)}台 ／ 全台データを見る →</span></a>'
-        )
+        ))
         start = (date.fromisoformat(day) - timedelta(days=29)).isoformat()
         machine_groups: dict[str, list[dict[str, str]]] = {}
         for row in rows:
@@ -146,6 +184,7 @@ def build_all_data_pages() -> str:
             for row in sorted(machine_rows, key=lambda value: int(value["number"])):
                 key = (row["machine"], row["number"])
                 links = []
+                past_months: dict[str, list[str]] = {}
                 for hist_day, diff in sorted(positive_history.get(key, {}).items()):
                     if start <= hist_day <= day:
                         label = date.fromisoformat(hist_day).strftime("%-m/%-d")
@@ -153,14 +192,20 @@ def build_all_data_pages() -> str:
                         href = machine_url(target_url or "", row["number"])
                         if not href:
                             href = f'./{hist_day}.html#machine-{html_lib.escape(row["number"], quote=True)}'
-                        links.append(f'<a href="{html_lib.escape(href, quote=True)}">{label}　+{diff:,}枚</a>')
+                        link = f'<a href="{html_lib.escape(href, quote=True)}">{label}　+{diff:,}枚</a>'
+                        links.append(link)
+                        past_months.setdefault(hist_day[:7], []).append(link)
                 diff = int(row["diff"])
                 diff_text = f"{diff:+,}枚" if diff else "0枚"
                 if links:
+                    month_links = "".join(
+                        f'<div class="past-month">{m[:4]}年{int(m[5:])}月</div>' + "".join(past_months[m])
+                        for m in sorted(past_months, reverse=True)
+                    )
                     past_data = (
                         f'<details class="past-data"><summary>過去データ '
                         f'<span class="past-data-count">{len(links)}日</span></summary>'
-                        f'<div class="past-data-list">{"".join(links)}</div></details>'
+                        f'<div class="past-data-list">{month_links}</div></details>'
                     )
                 else:
                     past_data = '<span class="meta">—</span>'
@@ -196,9 +241,9 @@ def build_all_data_pages() -> str:
             page(f"{pretty}｜全台差枚データ", body), encoding="utf-8"
         )
     return (
-        '<section class="panel"><h2>全台データ（プラス・マイナス・0枚）</h2>'
-        '<p class="meta">日付を選ぶと台別差枚と、各台の「過去データ」から、過去30日以内に差枚プラスだった日付と各日のデータページを確認できます。</p>'
-        f'<div class="report-list">{"".join(cards) or "<p class=meta>全台データはまだありません。</p>"}</div>'
+        '<section class="panel" id="all-data"><h2>全台データ（プラス・マイナス・0枚）</h2>'
+        '<p class="meta">日付を選ぶと台別差枚と、各台の「過去データ」から、過去30日以内に差枚プラスだった日付と各日のデータページを確認できます。</p>' +
+        monthly_archive(cards, empty="全台データはまだありません。") +
         '<p class="meta">※みんレポで取得できた機種・台が対象です。ジャグラー・沖ドキは除外しています。</p></section>'
     )
 
@@ -292,6 +337,16 @@ def osumitsuki_section(records: dict[str, list[dict]], day: str | None = None) -
     if day is not None and day not in records:
         return ""
     esc = html_lib.escape
+
+    def stat(row: dict, key: str, label: str, unit: str) -> str:
+        value = str(row.get(key, "") or "")
+        if value in ("", "未確認", "不明"):
+            return ""
+        if key in ("units", "games", "avg", "total", "storeavg", "lottery") and re.fullmatch(r"[+-]?\d+", value):
+            prefix = "+" if value.startswith("+") else ""
+            value = prefix + f"{int(value):,}"
+        return f'<span>{label} <b>{esc(value)}{unit}</b></span>'
+
     sections = []
     for event_day in ([day] if day else sorted(records, reverse=True)):
         rows = records[event_day]
@@ -301,39 +356,39 @@ def osumitsuki_section(records: dict[str, list[dict]], day: str | None = None) -
             links.append(f'<a href="{prefix}reports/{event_day}.html">差枚レポート</a>')
         if (ALL_DIR / f"{event_day}.html").is_file():
             links.append(f'<a href="{prefix}all/{event_day}.html">全台データ</a>')
+        store_stats = []
+        for key, label, unit in (("lottery", "抽選", "人"), ("total", "店舗総差枚", "枚"), ("storeavg", "店舗平均差枚", "枚")):
+            values = list(dict.fromkeys(v for row in rows if (v := stat(row, key, label, unit))))
+            store_stats.extend(values)
+        store_html = '<div class="event-stats event-store">' + "".join(store_stats) + '</div>' if store_stats else ""
         entries = []
         for row in rows:
             machine = esc(row["machine"] or "対象機種未確認")
-            source = esc(row["source"])
-            url = row["source_url"]
-            source_html = source
-            if urlsplit(url).scheme == "https" and urlsplit(url).netloc:
-                source_html = f'<a href="{esc(url, quote=True)}">{source}</a>'
-            stats = []
-            for key, label, unit in (
-                ("lottery", "抽選", "人"), ("units", "設置", "台"),
-                ("wins", "プラス台", ""), ("rate", "勝率", ""),
-                ("games", "平均G", "G"), ("avg", "機種平均差枚", "枚"),
-                ("total", "店舗総差枚", "枚"), ("storeavg", "店舗平均差枚", "枚"),
-            ):
-                value = row.get(key, "")
-                if value and value != "未確認":
-                    stats.append(f"{label}：{esc(value)}{unit}")
-            stats_html = ('<div class="meta">Grok提供値：' + " ／ ".join(stats) + '</div>') if stats else ""
-            entries.append(
-                '<div style="padding:8px 0;border-top:1px solid var(--line)">'
-                f'<strong>{machine}</strong> <span class="meta">｜{esc(row["variant"])}｜{esc(row["status"])}</span>'
-                f'{stats_html}<div class="meta">{esc(row["notes"])}</div><div class="meta">出典：{source_html}</div></div>'
-            )
-        sections.append(
-            f'<div id="osumitsuki-{event_day}" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px">'
-            f'<strong>{event_day}</strong> <span class="meta">{" ／ ".join(links)}</span>'
-            f'{"".join(entries)}</div>'
-        )
+            variant = row.get("variant", "")
+            variant_html = f'<span class="event-variant">{esc(variant)}</span>' if variant not in ("", "不明", "未確認") else ""
+            if not row["machine"]:
+                variant_html += '<span class="event-variant">告知のみ</span>'
+            stats = [
+                stat(row, key, label, unit)
+                for key, label, unit in (
+                    ("units", "設置", "台"), ("wins", "プラス台", ""),
+                    ("rate", "勝率", ""), ("games", "平均G", "G"),
+                    ("avg", "機種平均差枚", "枚"),
+                )
+            ]
+            stats_html = '<div class="event-stats">' + "".join(stats) + '</div>' if any(stats) else ""
+            entries.append(f'<div class="event-machine"><strong>{machine}</strong>{variant_html}{stats_html}</div>')
+        pretty = date.fromisoformat(event_day).strftime("%-m月%-d日")
+        sections.append((event_day,
+            f'<div id="osumitsuki-{event_day}" class="event-day">'
+            f'<div class="event-date"><strong>{pretty}</strong><span class="meta">{" ／ ".join(links)}</span></div>'
+            f'{store_html}{"".join(entries)}</div>'
+        ))
     title = "店長のお墨付き（開催履歴）" if day is None else "店長のお墨付き（当日の記録）"
+    content = monthly_archive(sections, grid=False, empty="記録なし") if day is None else "".join(item[1] for item in sections)
     return (f'<section class="panel" id="osumitsuki"><h2>{title}</h2>'
-            '<p class="meta">Grok提供情報・第三者報告を含み、元投稿本文を独立確認できていない記録があります。未掲載日は非開催を意味しません。提供値は店舗公式の設定確定情報ではなく、実際の差枚データと異なる場合があります。</p>'
-            + ("".join(sections) or '<p class="meta">記録なし</p>') + '</section>')
+            '<p class="meta">記録のない日は非開催を意味しません。対象機種・数値は未確認の情報を含み、設定の確定を示すものではありません。</p>'
+            + content + '</section>')
 
 
 def main() -> None:
@@ -402,15 +457,12 @@ def main() -> None:
 <section class="panel"><div class="meta">{pretty}</div>{coverage(day)}<article>{html}</article></section>{osumitsuki_section(osumitsuki, day)}</main>
 <footer>データ出典・グラフは各リンク先をご確認ください。</footer>"""
         (REPORTS_DIR / f"{day}.html").write_text(page(f"{pretty}｜アイランド足利店", report_body), encoding="utf-8")
-        cards.append(f'<a class="report-link" href="reports/{day}.html"><strong>{pretty}</strong><span>プラス台 {positive_count}台 ／ レポートを見る →</span></a>')
+        cards.append((day, f'<a class="report-link" href="reports/{day}.html"><strong>{pretty}</strong><span>プラス台 {positive_count}台 ／ レポートを見る →</span></a>'))
 
-    if not cards:
-        cards_html = '<p class="meta">レポートはまだありません。データ更新後にここへ表示されます。</p>'
-    else:
-        cards_html = "\n".join(cards)
+    cards_html = monthly_archive(cards, empty="レポートはまだありません。")
     body = f"""<header><div class="wrap"><h1>アイランド足利店｜差枚データ</h1><p>日付ごとの差枚プラス台レポート</p></div></header>
-<main><section class="panel"><h2>レポート一覧</h2><p class="meta">日付を選ぶと、その日の機種別・台番号別の結果と過去30日のプラス履歴を確認できます。</p>
-{coverage((datetime.now(timezone(timedelta(hours=9))).date() - timedelta(days=1)).isoformat())}<div class="report-list">{cards_html}</div></section>
+<main><nav class="quick-nav"><a href="#reports">レポート一覧</a><a href="#osumitsuki">店長のお墨付き</a><a href="#all-data">全台データ</a></nav><section class="panel" id="reports"><h2>レポート一覧</h2><p class="meta">日付を選ぶと、その日の機種別・台番号別の結果と過去30日のプラス履歴を確認できます。</p>
+{coverage((datetime.now(timezone(timedelta(hours=9))).date() - timedelta(days=1)).isoformat())}{cards_html}</section>
 {archive_section}
 {all_data_section}
 <section class="panel"><p class="meta">※プラス台レポートと全台データは別ページで管理しています。数値やグラフの詳細は各参照元をご確認ください。</p></section></main>

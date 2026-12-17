@@ -138,21 +138,22 @@ def parse_category(soup, day, machine):
     if not valid_heading(soup, day):
         raise ValueError("Category hall/date mismatch")
     result={}
-    # Only read a table under the exact machine heading.
-    for heading in soup.find_all(["h2","h3","h4"]):
-        label=heading.get_text(" ",strip=True)
-        if not label.startswith(machine) or label[len(machine):].strip() not in ("データ一覧", "台別データ一覧"):
+    # Multiple table chunks can belong to one exact machine heading.
+    active=False
+    for tag in soup.find_all(["h2","h3","h4","table"]):
+        if tag.name in ("h2","h3","h4"):
+            label=tag.get_text(" ",strip=True)
+            active=label.startswith(machine) and label[len(machine):].strip() in ("データ一覧","台別データ一覧")
             continue
-        table=heading.find_next("table")
-        if table is None:
+        if not active or tag.find("table") is not None:
             continue
-        header=table.find("tr")
+        header=tag.find("tr")
         if header is None:
             continue
         cols=[c.get_text(" ",strip=True) for c in header.find_all(["th","td"])]
         if len(cols)<2 or "台番" not in cols[0] or "差枚" not in cols[1]:
             continue
-        for tr in table.find_all("tr"):
+        for tr in tag.find_all("tr"):
             cells=tr.find_all("td")
             if len(cells)<2:
                 continue

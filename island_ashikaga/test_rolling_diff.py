@@ -36,5 +36,18 @@ class MonthlyNumberTests(unittest.TestCase):
         self.assertEqual(actual, {"2025-12": {"1": (2000, 2), "2": (0, 1)}, "2026-01": {"1": (800, 1)}})
 
 
+class HistoricalCategoryTests(unittest.TestCase):
+    def test_multiple_tables_and_scope(self):
+        from bs4 import BeautifulSoup
+        from collect_monthly_history import parse_category
+        soup=BeautifulSoup("""<h1>2025/12/26 アイランド足利店</h1>
+        <h2>L東京喰種 データ一覧</h2>
+        <table><tr><th>台番</th><th>差枚</th></tr><tr><td>593</td><td>-28</td></tr></table>
+        <table><tr><th>台番</th><th>差枚</th></tr><tr><td>594</td><td>-1,329</td></tr></table>
+        <h2>別機種 データ一覧</h2>
+        <table><tr><th>台番</th><th>差枚</th></tr><tr><td>595</td><td>999</td></tr></table>""","html.parser")
+        self.assertEqual(parse_category(soup,"2025-12-26","L東京喰種"),{"593":-28,"594":-1329})
+
+
 if __name__ == "__main__":
     unittest.main()

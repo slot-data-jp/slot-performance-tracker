@@ -33,6 +33,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Check whether a retry is needed
         id: retry_gate
@@ -76,6 +78,13 @@ jobs:
           archive_needed = any(not (root/"all_machines"/f"{day}.csv").exists()
                                and not (archive/f"{day}.csv").exists() and attempts.get(day,0)<3
                                for day in ((first+timedelta(days=i)).isoformat() for i in range(max(0,(cutoff-first).days+1))))
+          repair_state = archive / "repair_attempts.json"
+          repaired_attempts = json.loads(repair_state.read_text(encoding="utf-8")) if repair_state.exists() else {}
+          for path in archive.glob("????-??-??.csv"):
+              with path.open(encoding="utf-8-sig", newline="") as f:
+                  if any(not r.get("diff") and repaired_attempts.get(path.stem+"|"+r["machine"],0)<2 for r in csv.DictReader(f)):
+                      archive_needed = True
+                      break
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               print(f"archive_needed={str(archive_needed).lower()}", file=f)
               print(f"daily_needed={str(daily_needed).lower()}", file=f)
@@ -163,6 +172,10 @@ jobs:
             git pull --rebase --autostash origin main
             git push
           fi
+
+      - name: Allow uploaded artifact metadata to propagate
+        if: steps.retry_gate.outputs.needed == 'true'
+        run: sleep 15
 
       - name: Deploy website to GitHub Pages
         if: steps.retry_gate.outputs.needed == 'true'

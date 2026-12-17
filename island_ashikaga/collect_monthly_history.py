@@ -7,7 +7,7 @@ import time
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, parse_qs
 import requests
 from bs4 import BeautifulSoup
 
@@ -134,6 +134,102 @@ def parse_full(top, full, day):
         raise ValueError("No verified signed data")
     return filtered
 
+def parse_category(soup, day, machine):
+    if not valid_heading(soup, day):
+        raise ValueError("Category hall/date mismatch")
+    result={}
+    # Only read a table under the exact machine heading.
+    for heading in soup.find_all(["h2","h3","h4"]):
+        label=heading.get_text(" ",strip=True)
+        if not label.startswith(machine) or label[len(machine):].strip() not in ("データ一覧", "台別データ一覧"):
+            continue
+        table=heading.find_next("table")
+        if table is None:
+            continue
+        header=table.find("tr")
+        if header is None:
+            continue
+        cols=[c.get_text(" ",strip=True) for c in header.find_all(["th","td"])]
+        if len(cols)<2 or "台番" not in cols[0] or "差枚" not in cols[1]:
+            continue
+        for tr in table.find_all("tr"):
+            cells=tr.find_all("td")
+            if len(cells)<2:
+                continue
+            num=cells[0].get_text("",strip=True)
+            diff=unicodedata.normalize("NFKC",cells[1].get_text("",strip=True)).replace("−","-").replace(",","").replace("枚","")
+            diff=re.sub(r"\s+","",diff)
+            if not re.fullmatch(r"\d{3,4}",num) or not re.fullmatch(r"[+-]?\d+",diff):
+                continue
+            if num in result and result[num]!=int(diff):
+                raise ValueError("Conflicting category rows")
+            result[num]=int(diff)
+    return result
+
+def repair_saved_day(session):
+    """Bounded supplemental read of ordinary public category links; preserve known values."""
+    repair_state=ARCHIVE/"repair_attempts.json"
+    attempts=json.loads(repair_state.read_text(encoding="utf-8")) if repair_state.exists() else {}
+    for path in sorted(ARCHIVE.glob("????-??-??.csv")):
+        with path.open(newline="",encoding="utf-8-sig") as f:
+            rows=list(csv.DictReader(f))
+        missing={r["machine"] for r in rows if not r.get("diff")}
+        eligible=[m for m in sorted(missing) if attempts.get(path.stem+"|"+m,0)<2]
+        if not eligible:
+            continue
+        day=path.stem
+        urls={r["report_url"] for r in rows}
+        if len(urls)!=1:
+            print("Repair skipped: source conflict",day)
+            continue
+        url=next(iter(urls))
+        top=fetch(session,url)
+        if not valid_heading(top,day):
+            print("Repair skipped: source date mismatch",day)
+            return
+        links={}
+        for a in top.find_all("a",href=True):
+            link=urljoin(url,a["href"])
+            p=urlsplit(link)
+            q=parse_qs(p.query)
+            names=q.get("kishu",[])
+            if p.scheme=="https" and p.hostname=="min-repo.com" and p.path==urlsplit(url).path and len(names)==1:
+                links[names[0]]=link
+        repaired=0
+        for machine in eligible[:6]:
+            key=day+"|"+machine
+            try:
+                if machine not in links:
+                    raise ValueError("No public category link")
+                values=parse_category(fetch(session,links[machine]),day,machine)
+                matched=[r for r in rows if r["machine"]==machine]
+                # Reject category data if any existing signed value conflicts.
+                if any(r.get("diff") and r["number"] in values and int(r["diff"])!=values[r["number"]] for r in matched):
+                    raise ValueError("Category conflicts with saved signed value")
+                for row in matched:
+                    if not row.get("diff") and row["number"] in values:
+                        row["diff"]=str(values[row["number"]])
+                        repaired+=1
+                if any(not r.get("diff") for r in matched):
+                    attempts[key]=attempts.get(key,0)+1
+                else:
+                    attempts.pop(key,None)
+            except StopBatch:
+                raise
+            except (requests.RequestException,ValueError) as exc:
+                attempts[key]=attempts.get(key,0)+1
+                print("Repair incomplete",day,machine,exc)
+            # Commit after each category, even if a later request is unavailable.
+            temp=path.with_suffix(".tmp")
+            with temp.open("w",encoding="utf-8",newline="") as f:
+                writer=csv.DictWriter(f,fieldnames=["machine","number","diff","report_url"])
+                writer.writeheader()
+                writer.writerows(rows)
+            temp.replace(path)
+            repair_state.write_text(json.dumps(attempts,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+        print(f"Supplemental repair {day}: +{repaired} signed values; missing={sum(not r.get('diff') for r in rows)}")
+        return
+
 def main():
     ARCHIVE.mkdir(exist_ok=True)
     attempts=read_state()
@@ -141,6 +237,13 @@ def main():
     print(f"Historical batch: {days}")
     with requests.Session() as session:
         session.headers.update({"User-Agent":"IslandAshikagaTracker/1.0 (historical public report collection)", "Accept":"text/html"})
+        try:
+            repair_saved_day(session)
+        except StopBatch as exc:
+            print(f"Stopped archive requests: {exc}")
+            return
+        except (requests.RequestException,ValueError) as exc:
+            print(f"Supplemental repair unavailable: {exc}")
         for day in days:
             try:
                 url=report_url(session,day)

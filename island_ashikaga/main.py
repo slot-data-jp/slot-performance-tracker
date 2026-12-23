@@ -25,6 +25,8 @@ KNOWN_REPORTS = {
     "2026-12-08": "https://min-repo.com/3517658/",
     "2026-12-12": "https://min-repo.com/3524883/",
     "2026-12-13": "https://min-repo.com/3527792/",
+    "2026-12-21": "https://min-repo.com/3542417/",
+    "2026-12-22": "https://min-repo.com/3544472/",
 }
 HEADERS = {
     "User-Agent": (
@@ -422,7 +424,9 @@ def find_report_url(target_date: str, session: requests.Session) -> str:
         if "アイランド足利店" not in label:
             continue
         candidate = urljoin(ranking_url, link["href"])
-        if urlsplit(candidate).netloc.endswith("min-repo.com") and candidate not in candidates:
+        # Only daily report paths are valid candidates, never hall tag or ranking pages.
+        parts = urlsplit(candidate)
+        if parts.hostname == "min-repo.com" and re.fullmatch(r"/\d+/?", parts.path) and candidate not in candidates:
             candidates.append(candidate)
 
     # A date-only archive match is unsafe: other halls may appear in the same list.

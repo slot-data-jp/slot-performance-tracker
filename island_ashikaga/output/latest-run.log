@@ -1,6 +1,6 @@
 Some characters could not be decoded, and were replaced with REPLACEMENT CHARACTER.
 ERROR: みんレポ一覧で2026-12-23のアイランド足利店レポートを確認できませんでした。
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-23 status= 200 bytes= 52444 content_type= text/html; charset=UTF-8
+MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-23 status= 200 bytes= 55895 content_type= text/html; charset=UTF-8
 MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Rejected MinRepo candidate for 2026-12-23: https://min-repo.com/3546461/ http_title=[] browser_title=[]
 Traceback (most recent call last):

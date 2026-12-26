@@ -27,6 +27,9 @@ KNOWN_REPORTS = {
     "2026-12-13": "https://min-repo.com/3527792/",
     "2026-12-21": "https://min-repo.com/3542417/",
     "2026-12-22": "https://min-repo.com/3544472/",
+    "2026-12-23": "https://min-repo.com/3546461/",
+    "2026-12-24": "https://min-repo.com/3547658/",
+    "2026-12-25": "https://min-repo.com/3550005/",
 }
 HEADERS = {
     "User-Agent": (

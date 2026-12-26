@@ -72,3 +72,4 @@ Traceback (most recent call last):
   File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/backfill_history.py", line 139, in main
     raise RuntimeError(f"過去データ補完未完了: {len(failed)}日")
 RuntimeError: 過去データ補完未完了: 2日
+Historical restore summary: batch_limit=29 completed=0 already_present=29 failed=0

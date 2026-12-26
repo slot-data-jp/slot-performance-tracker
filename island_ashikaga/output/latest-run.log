@@ -73,3 +73,4 @@ Traceback (most recent call last):
     raise RuntimeError(f"過去データ補完未完了: {len(failed)}日")
 RuntimeError: 過去データ補完未完了: 2日
 Historical restore summary: batch_limit=29 completed=0 already_present=29 failed=0
+Historical restore summary: batch_limit=29 completed=0 already_present=29 failed=0

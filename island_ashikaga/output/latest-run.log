@@ -1,6 +1,6 @@
 Some characters could not be decoded, and were replaced with REPLACEMENT CHARACTER.
 ERROR: みんレポ一覧で2026-12-29のアイランド足利店レポートを確認できませんでした。
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-29 status= 200 bytes= 70518 content_type= text/html; charset=UTF-8
+MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-29 status= 200 bytes= 73412 content_type= text/html; charset=UTF-8
 MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Rejected MinRepo candidate for 2026-12-29: https://min-repo.com/3557309/ http_title=[] browser_title=[]
 Traceback (most recent call last):
@@ -24,41 +24,41 @@ Some characters could not be decoded, and were replaced with REPLACEMENT CHARACT
 Some characters could not be decoded, and were replaced with REPLACEMENT CHARACTER.
 Some characters could not be decoded, and were replaced with REPLACEMENT CHARACTER.
 Some characters could not be decoded, and were replaced with REPLACEMENT CHARACTER.
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-28 status= 200 bytes= 75281 content_type= text/html; charset=UTF-8
+MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-28 status= 200 bytes= 75367 content_type= text/html; charset=UTF-8
 MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Rejected MinRepo candidate for 2026-12-28: https://min-repo.com/3555418/ http_title=[] browser_title=[]
 Restore attempt 1/3 failed for 2026-12-28: みんレポ一覧で2026-12-28のアイランド足利店レポートを確認できませんでした。
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-28 status= 200 bytes= 75281 content_type= text/html; charset=UTF-8
+MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-28 status= 200 bytes= 75367 content_type= text/html; charset=UTF-8
 MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Rejected MinRepo candidate for 2026-12-28: https://min-repo.com/3555418/ http_title=[] browser_title=[]
 Restore attempt 2/3 failed for 2026-12-28: みんレポ一覧で2026-12-28のアイランド足利店レポートを確認できませんでした。
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-28 status= 200 bytes= 75281 content_type= text/html; charset=UTF-8
+MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-28 status= 200 bytes= 75367 content_type= text/html; charset=UTF-8
 MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Rejected MinRepo candidate for 2026-12-28: https://min-repo.com/3555418/ http_title=[] browser_title=[]
 Restore attempt 3/3 failed for 2026-12-28: みんレポ一覧で2026-12-28のアイランド足利店レポートを確認できませんでした。
 Restore failed for 2026-12-28: みんレポ一覧で2026-12-28のアイランド足利店レポートを確認できませんでした。
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-27 status= 200 bytes= 73568 content_type= text/html; charset=UTF-8
+MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-27 status= 200 bytes= 73654 content_type= text/html; charset=UTF-8
 MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Rejected MinRepo candidate for 2026-12-27: https://min-repo.com/3553306/ http_title=[] browser_title=[]
 Restore attempt 1/3 failed for 2026-12-27: みんレポ一覧で2026-12-27のアイランド足利店レポートを確認できませんでした。
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-27 status= 200 bytes= 73568 content_type= text/html; charset=UTF-8
+MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-27 status= 200 bytes= 73654 content_type= text/html; charset=UTF-8
 MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Rejected MinRepo candidate for 2026-12-27: https://min-repo.com/3553306/ http_title=[] browser_title=[]
 Restore attempt 2/3 failed for 2026-12-27: みんレポ一覧で2026-12-27のアイランド足利店レポートを確認できませんでした。
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-27 status= 200 bytes= 73568 content_type= text/html; charset=UTF-8
+MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-27 status= 200 bytes= 73654 content_type= text/html; charset=UTF-8
 MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Rejected MinRepo candidate for 2026-12-27: https://min-repo.com/3553306/ http_title=[] browser_title=[]
 Restore attempt 3/3 failed for 2026-12-27: みんレポ一覧で2026-12-27のアイランド足利店レポートを確認できませんでした。
 Restore failed for 2026-12-27: みんレポ一覧で2026-12-27のアイランド足利店レポートを確認できませんでした。
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-26 status= 200 bytes= 73691 content_type= text/html; charset=UTF-8
+MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-26 status= 200 bytes= 73777 content_type= text/html; charset=UTF-8
 MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Rejected MinRepo candidate for 2026-12-26: https://min-repo.com/3551658/ http_title=[] browser_title=[]
 Restore attempt 1/3 failed for 2026-12-26: みんレポ一覧で2026-12-26のアイランド足利店レポートを確認できませんでした。
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-26 status= 200 bytes= 73691 content_type= text/html; charset=UTF-8
+MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-26 status= 200 bytes= 73777 content_type= text/html; charset=UTF-8
 MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Rejected MinRepo candidate for 2026-12-26: https://min-repo.com/3551658/ http_title=[] browser_title=[]
 Restore attempt 2/3 failed for 2026-12-26: みんレポ一覧で2026-12-26のアイランド足利店レポートを確認できませんでした。
-MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-26 status= 200 bytes= 73691 content_type= text/html; charset=UTF-8
+MinRepo HTTP diagnostic: url= https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-26 status= 200 bytes= 73777 content_type= text/html; charset=UTF-8
 MinRepo report browser access-check wait: TimeoutError('Page.expect_response: Timeout 10000ms exceeded while waiting for event "response"')
 Rejected MinRepo candidate for 2026-12-26: https://min-repo.com/3551658/ http_title=[] browser_title=[]
 Restore attempt 3/3 failed for 2026-12-26: みんレポ一覧で2026-12-26のアイランド足利店レポートを確認できませんでした。

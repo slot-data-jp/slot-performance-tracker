@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, parse_qs
 import requests
 from bs4 import BeautifulSoup
+from data_quality import archive_complete, full_candidate, inspect, read_rows
 
 ROOT = Path(__file__).resolve().parent
 ARCHIVE = ROOT / "monthly_history"
@@ -28,6 +29,29 @@ EXCLUDE = ("ジャグラー", "沖ドキ")
 class StopBatch(Exception):
     pass
 
+# A single blocked or empty response stops source requests in this workflow run.
+# The marker is temporary and is never committed.
+STOP_MARKER = ROOT / ".source-unavailable"
+
+def stop_source(message):
+    STOP_MARKER.write_text(message+"\n", encoding="utf-8")
+    raise StopBatch(message)
+
+def retry_ready(value):
+    if not isinstance(value, dict):
+        return True  # migrate old integer counters once
+    try:
+        return datetime.fromisoformat(value["after"]) <= datetime.now(JST)
+    except (KeyError, ValueError, TypeError):
+        return True
+
+def retry_count(value):
+    return value.get("count",0) if isinstance(value,dict) else (value or 0)
+
+def defer(value):
+    count = retry_count(value)+1
+    return {"count":count,"after":(datetime.now(JST)+timedelta(days=min(30,2**min(count,5)))).isoformat()}
+
 def read_state():
     return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
 
@@ -35,19 +59,30 @@ def pending_days():
     end = datetime.now(JST).date() - timedelta(days=30)
     attempts = read_state()
     days = [(START + timedelta(days=i)).isoformat() for i in range(max(0, (end-START).days+1))]
-    return sorted((d for d in days if not (ROOT/"all_machines"/f"{d}.csv").exists()
-                   and not (ARCHIVE/f"{d}.csv").exists() and attempts.get(d,0)<3),
-                  key=lambda d: (d not in KNOWN, attempts.get(d,0), d))
+    return sorted((d for d in days if not archive_complete(ROOT,d)
+                   and not (ARCHIVE/f"{d}.csv").exists() and retry_ready(attempts.get(d))),
+                  key=lambda d: (retry_count(attempts.get(d)), d))
 
 def fetch(session, url):
+    if STOP_MARKER.exists():
+        raise StopBatch(STOP_MARKER.read_text(encoding="utf-8").strip())
     time.sleep(5)
-    r = session.get(url, timeout=25)
+    try:
+        r = session.get(url, timeout=25)
+    except requests.RequestException as exc:
+        stop_source(f"Source network unavailable: {exc}")
     if r.status_code in (403,429,503) or r.headers.get("Retry-After") or (r.status_code==200 and not r.content.strip()):
-        raise StopBatch(f"Source unavailable: {r.status_code} {url}")
+        stop_source(f"Source unavailable: {r.status_code} {url}")
     r.raise_for_status()
     if urlsplit(r.url).hostname != "min-repo.com":
         raise ValueError("Unexpected host")
-    return BeautifulSoup(r.content, "html.parser")
+    soup = BeautifulSoup(r.content, "html.parser")
+    title=soup.title.get_text(" ",strip=True).lower() if soup.title else ""
+    if any(x in title for x in ("access denied","just a moment","verify you are human","forbidden","captcha")):
+        stop_source(f"Source access restriction: {url}")
+    if not soup.find(["title", "h1", "h2"]):
+        stop_source(f"Source returned no recognizable page: {url}")
+    return soup
 
 def valid_heading(soup, day):
     d=date.fromisoformat(day)
@@ -56,14 +91,17 @@ def valid_heading(soup, day):
     text=" ".join(h.get_text(" ",strip=True) for h in soup.find_all(["h1","title"]))
     if "アイランド足利店" not in text:
         return False
-    if re.search(rf"(?<!\d){d.year}/{d.month}/{d.day}(?!\d)",text):
+    if re.search(rf"(?<!\d){d.year}/0?{d.month}/0?{d.day}(?!\d)",text):
         return True
     if re.search(r"\d{4}/\d{1,2}/\d{1,2}",text):
         return False
-    if not re.search(rf"(?<!\d){d.month}/{d.day}(?!\d)",text):
+    if not re.search(rf"(?<!\d)0?{d.month}/0?{d.day}(?!\d)",text):
         return False
     body=soup.get_text(" ",strip=True)[:1500]
-    return any(f"{p.year}年{p.month}月{p.day}日" in body for p in (d,d+timedelta(days=1)))
+    return any(re.search(rf"{p.year}年0?{p.month}月0?{p.day}日",body)
+               or any(str(t.get("datetime","")).startswith(p.isoformat()) for t in soup.find_all("time"))
+               or any(str(m.get("content","")).startswith(p.isoformat()) for m in soup.find_all("meta") if m.get("property") == "article:published_time")
+               for p in (d,d+timedelta(days=1)))
 
 def report_url(session, day):
     if day in KNOWN:
@@ -127,12 +165,42 @@ def parse_full(top, full, day):
                     continue
             rows[int(num)]=value
     numeric_count=sum(r["diff"] is not None for r in rows.values())
-    if expected not in (len(rows), numeric_count):
+    if expected != len(rows):
         raise ValueError(f"Full table count mismatch rows={len(rows)} numeric={numeric_count} expected={expected}")
     filtered=[r for r in rows.values() if not any(k in r["machine"] for k in EXCLUDE)]
-    if not filtered or not any(r["diff"] is not None and r["diff"]<=0 for r in filtered):
+    if not filtered or not any(r["diff"] is not None for r in filtered):
         raise ValueError("No verified signed data")
+    for row in filtered:
+        row["expected_included"] = len(filtered)
     return filtered
+
+def save_archive(day, rows, url):
+    """Merge only matching reports. Keep prior signed values, never invent blanks."""
+    ARCHIVE.mkdir(exist_ok=True)
+    path=ARCHIVE/f"{day}.csv"
+    existing=read_rows(path)
+    new={int(r["number"]):dict(r,report_url=url) for r in rows}
+    # Archive and legacy daily/history rows may coexist. Never replace a
+    # previously recorded signed value with a conflicting one.
+    for old in existing + read_rows(ROOT/"all_machines"/f"{day}.csv") + read_rows(ROOT/"history"/f"{day}.csv"):
+        n=int(old["number"])
+        if n not in new or old["machine"]!=new[n]["machine"] or (old.get("report_url") and old["report_url"]!=url):
+            raise ValueError(f"Archive identity conflict: {day}/{n}")
+        if old.get("diff") not in ("",None):
+            prior=int(old["diff"])
+            if new[n]["diff"] not in (None, "") and int(new[n]["diff"])!=prior:
+                raise ValueError(f"Archive signed value conflict: {day}/{n}")
+            new[n]["diff"]=prior
+    write_archive(path,list(new.values()))
+    return list(new.values())
+
+def write_archive(path, rows):
+    tmp=path.with_suffix(".tmp")
+    with tmp.open("w",encoding="utf-8",newline="") as f:
+        writer=csv.DictWriter(f,fieldnames=["machine","number","diff","report_url","expected_included"])
+        writer.writeheader()
+        writer.writerows(rows)
+    tmp.replace(path)
 
 def parse_category(soup, day, machine):
     if not valid_heading(soup, day):
@@ -171,14 +239,18 @@ def repair_saved_day(session):
     """Bounded supplemental read of ordinary public category links; preserve known values."""
     repair_state=ARCHIVE/"repair_attempts.json"
     attempts=json.loads(repair_state.read_text(encoding="utf-8")) if repair_state.exists() else {}
-    for path in sorted(ARCHIVE.glob("????-??-??.csv")):
+    recent=(datetime.now(JST).date()-timedelta(days=30)).isoformat()
+    for path in sorted(ARCHIVE.glob("????-??-??.csv"),key=lambda p:(p.stem<recent,p.stem)):
+        if archive_complete(ROOT,path.stem):
+            continue
         with path.open(newline="",encoding="utf-8-sig") as f:
             rows=list(csv.DictReader(f))
         missing={r["machine"] for r in rows if not r.get("diff")}
-        eligible=[m for m in sorted(missing) if attempts.get(path.stem+"|"+m,0)<2]
-        if not eligible:
-            continue
+        eligible=[m for m in sorted(missing) if retry_ready(attempts.get(path.stem+"|"+m))]
         day=path.stem
+        full_key=day+"|__full__"
+        if not eligible and not retry_ready(attempts.get(full_key)):
+            continue
         urls={r["report_url"] for r in rows}
         if len(urls)!=1:
             print("Repair skipped: source conflict",day)
@@ -188,6 +260,25 @@ def repair_saved_day(session):
         if not valid_heading(top,day):
             print("Repair skipped: source date mismatch",day)
             return
+        if retry_ready(attempts.get(full_key)):
+            try:
+                refreshed=parse_full(top,fetch(session,url.rstrip("/")+"/?kishu=all"),day)
+                rows=save_archive(day,refreshed,url)
+                if full_candidate(rows,archive=True):
+                    attempts.pop(full_key,None)
+                    repair_state.write_text(json.dumps(attempts,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+                    print("Historical full report restored:",day)
+                    return
+            except StopBatch:
+                raise
+            except (requests.RequestException, ValueError) as exc:
+                print("Historical full report remains unavailable:",day,exc)
+            attempts[full_key]=defer(attempts.get(full_key))
+            repair_state.write_text(json.dumps(attempts,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+            # CSV writer expects no None values in category checks; reread persisted rows.
+            rows=read_rows(path)
+            missing={r["machine"] for r in rows if not r.get("diff")}
+            eligible=[m for m in sorted(missing) if retry_ready(attempts.get(day+"|"+m))]
         links={}
         for a in top.find_all("a",href=True):
             link=urljoin(url,a["href"])
@@ -205,28 +296,23 @@ def repair_saved_day(session):
                 values=parse_category(fetch(session,links[machine]),day,machine)
                 matched=[r for r in rows if r["machine"]==machine]
                 # Reject category data if any existing signed value conflicts.
-                if any(r.get("diff") and r["number"] in values and int(r["diff"])!=values[r["number"]] for r in matched):
+                if set(values)-{r["number"] for r in matched} or any(r.get("diff") and r["number"] in values and int(r["diff"])!=values[r["number"]] for r in matched):
                     raise ValueError("Category conflicts with saved signed value")
                 for row in matched:
                     if not row.get("diff") and row["number"] in values:
                         row["diff"]=str(values[row["number"]])
                         repaired+=1
                 if any(not r.get("diff") for r in matched):
-                    attempts[key]=attempts.get(key,0)+1
+                    attempts[key]=defer(attempts.get(key))
                 else:
                     attempts.pop(key,None)
             except StopBatch:
                 raise
             except (requests.RequestException,ValueError) as exc:
-                attempts[key]=attempts.get(key,0)+1
+                attempts[key]=defer(attempts.get(key))
                 print("Repair incomplete",day,machine,exc)
             # Commit after each category, even if a later request is unavailable.
-            temp=path.with_suffix(".tmp")
-            with temp.open("w",encoding="utf-8",newline="") as f:
-                writer=csv.DictWriter(f,fieldnames=["machine","number","diff","report_url"])
-                writer.writeheader()
-                writer.writerows(rows)
-            temp.replace(path)
+            write_archive(path,rows)
             repair_state.write_text(json.dumps(attempts,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
         print(f"Supplemental repair {day}: +{repaired} signed values; missing={sum(not r.get('diff') for r in rows)}")
         return
@@ -234,7 +320,7 @@ def repair_saved_day(session):
 def main():
     ARCHIVE.mkdir(exist_ok=True)
     attempts=read_state()
-    days=pending_days()[:8]
+    days=pending_days()[:4]
     print(f"Historical batch: {days}")
     with requests.Session() as session:
         session.headers.update({"User-Agent":"IslandAshikagaTracker/1.0 (historical public report collection)", "Accept":"text/html"})
@@ -249,26 +335,21 @@ def main():
             try:
                 url=report_url(session,day)
                 top=fetch(session,url)
+                if not valid_heading(top,day):
+                    raise ValueError("Hall or date not verified")
                 full=fetch(session,url+"?kishu=all")
-                rows=parse_full(top,full,day)
-                path=ARCHIVE/f"{day}.csv"
-                temp=path.with_suffix(".tmp")
-                with temp.open("w",encoding="utf-8",newline="") as f:
-                    writer=csv.DictWriter(f,fieldnames=["machine","number","diff","report_url"])
-                    writer.writeheader()
-                    writer.writerows(dict(r,report_url=url) for r in rows)
-                temp.replace(path)
+                rows=save_archive(day,parse_full(top,full,day),url)
                 attempts.pop(day,None)
-                missing=sum(r["diff"] is None for r in rows)
+                missing=sum(r["diff"] in (None,"") for r in rows)
                 print(f"Historical saved {day}: {len(rows)} machines; missing signed values={missing}")
             except StopBatch as exc:
                 print(f"Stopped batch without retry: {exc}")
                 break
             except (requests.RequestException,ValueError) as exc:
-                attempts[day]=attempts.get(day,0)+1
+                attempts[day]=defer(attempts.get(day))
                 print(f"Historical unavailable {day}: {exc}")
             STATE.write_text(json.dumps(attempts,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
-    print(f"Historical remaining eligible days: {len(pending_days())}; unresolved after 3 attempts: {sum(n>=3 for n in attempts.values())}")
+    print(f"Historical remaining eligible days: {len(pending_days())}; deferred after failed attempts: {sum(not retry_ready(n) for n in attempts.values())}")
 
 if __name__=="__main__":
     main()

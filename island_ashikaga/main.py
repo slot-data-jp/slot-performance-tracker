@@ -10,6 +10,8 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 import requests
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
+from collect_monthly_history import fetch, parse_full, report_url as public_report_url, save_archive, StopBatch, valid_heading
+from data_quality import full_candidate, inspect, read_rows
 
 JST = timezone(timedelta(hours=9))
 # Data source: MinRepo daily report list for Island Ashikaga.
@@ -367,111 +369,12 @@ def verify_report_page_in_browser(candidate: str, date_label: str) -> tuple[bool
 
 
 def find_report_url(target_date: str, session: requests.Session) -> str:
-    """Find the exact date's report and verify its hall, using Chromium as fallback."""
-    target = datetime.strptime(target_date, "%Y-%m-%d").date()
-    date_label = f"{target.month}/{target.day}"
-    # A candidate URL is never accepted unless the hall and date match.
+    """Resolve a candidate through the public ranking; the full parser verifies hall/date."""
     if target_date == "2026-12-15":
-        candidate = "https://min-repo.com/3531591/"
-        ok, titles = verify_report_page_in_browser(candidate, date_label)
-        if ok:
-            print(f"Verified recovery URL for {target_date}: {candidate}")
-            return candidate
-        print(f"Recovery URL not verified for {target_date}: {titles[:3]}")
-    # Previously verified report URLs do not depend on the ranking page.
+        return "https://min-repo.com/3531591/"
     if target_date in KNOWN_REPORTS:
         return KNOWN_REPORTS[target_date]
-    # Use the date-filtered Tochigi ranking page instead of the hall archive.
-    # The hall archive can return an empty response from GitHub Actions even when
-    # individual report pages remain available.
-    ranking_url = (
-        "https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C"
-        f"&date={target_date}"
-    )
-    try:
-        soup = get_soup(ranking_url, session)
-    except Exception as listing_error:
-        # MinRepo occasionally returns HTTP 200 with an empty body to GitHub-hosted
-        # runners. Keep verified report URLs as a recovery path for known dates so
-        # a temporary listing-page block does not discard an otherwise available day.
-        known_reports = {
-            "2026-12-08": "https://min-repo.com/3517658/",
-        }
-        known_url = known_reports.get(target_date)
-        if known_url:
-            print(
-                f"MinRepo ranking list unavailable for {target_date}; "
-                f"trying known report URL {known_url}: {listing_error!r}"
-            )
-            browser_ok, browser_titles = verify_report_page_in_browser(
-                known_url, date_label
-            )
-            if browser_ok:
-                print(
-                    f"Verified known report date {target_date} via Chromium: "
-                    f"{known_url} title={browser_titles[:3]}"
-                )
-                return known_url
-            print(
-                f"Known report URL rejected for {target_date}: "
-                f"{browser_titles[:5]}"
-            )
-        raise
-
-    date_pattern = re.compile(rf"(?<!\\d){re.escape(date_label)}(?=$|[^0-9])")
-
-    candidates: list[str] = []
-    for link in soup.find_all("a", href=True):
-        label = re.sub(r"\\s+", "", link.get_text(" ", strip=True))
-        # The date-filtered ranking sometimes labels links with the hall only.
-        if "アイランド足利店" not in label:
-            continue
-        candidate = urljoin(ranking_url, link["href"])
-        # Only daily report paths are valid candidates, never hall tag or ranking pages.
-        parts = urlsplit(candidate)
-        if parts.hostname == "min-repo.com" and re.fullmatch(r"/\d+/?", parts.path) and candidate not in candidates:
-            candidates.append(candidate)
-
-    # A date-only archive match is unsafe: other halls may appear in the same list.
-    # First inspect HTTP metadata; if MinRepo returns an incomplete access-check page,
-    # use the same Chromium path that successfully loads the machine detail pages.
-    for candidate in candidates:
-        title_parts: list[str] = []
-        try:
-            response = session.get(candidate, headers=HEADERS, timeout=30)
-            response.raise_for_status()
-            detail = BeautifulSoup(response.content, "html.parser")
-            if detail.title:
-                title_parts.append(detail.title.get_text(" ", strip=True))
-            for meta in detail.find_all("meta"):
-                if meta.get("property") in {"og:title", "og:description"} or meta.get("name") in {"twitter:title", "description"}:
-                    value = (meta.get("content") or "").strip()
-                    if value:
-                        title_parts.append(value)
-            for heading in detail.find_all(["h1", "h2"]):
-                title_parts.append(heading.get_text(" ", strip=True))
-            normalized = [re.sub(r"\\s+", " ", value).strip() for value in title_parts if value]
-            if any("アイランド足利店" in value and date_label in value for value in normalized):
-                print(f"Verified report date {target_date} via HTTP: {candidate} title={normalized[:3]}")
-                return candidate
-        except Exception as exc:
-            print(f"MinRepo HTTP verification unavailable for {candidate}: {exc!r}")
-
-        browser_ok, browser_titles = verify_report_page_in_browser(candidate, date_label)
-        if browser_ok:
-            print(
-                f"Verified report date {target_date} via Chromium: {candidate} "
-                f"title={browser_titles[:3]}"
-            )
-            return candidate
-        print(
-            f"Rejected MinRepo candidate for {target_date}: {candidate} "
-            f"http_title={title_parts[:3]} browser_title={browser_titles[:5]}"
-        )
-
-    raise RuntimeError(
-        f"みんレポ一覧で{target_date}のアイランド足利店レポートを確認できませんでした。"
-    )
+    return public_report_url(session, target_date)
 
 
 def parse_all_machine_table(soup: BeautifulSoup, report_url: str, target_date: str, expected_total: int | None = None) -> tuple[list[dict], int]:
@@ -520,48 +423,44 @@ def parse_all_machine_table(soup: BeautifulSoup, report_url: str, target_date: s
 
 
 def collect_verified_report(report_url: str, target_date: str) -> tuple[list[dict], int]:
-    """Prefer the all-machine table; preserve the original category fallback."""
-    session = requests.Session()
-    session.headers.update(HEADERS)
-    try:
-        expected_total = 434 if target_date == "2026-12-15" else None
-        if expected_total is None:
-            top = get_soup(report_url, session)
-            for tr in top.find_all("tr"):
-                cells = tr.find_all(["th", "td"])
-                if len(cells) >= 2 and cells[0].get_text(" ", strip=True) == "勝率":
-                    match = re.search(r"\d+\s*/\s*([\d,]+)", cells[1].get_text(" ", strip=True))
-                    if match:
-                        expected_total = int(match.group(1).replace(",", ""))
-                        break
-        if expected_total is None:
-            raise RuntimeError("レポート総台数を確認できません")
-        all_url = report_url.rstrip("/") + "/?kishu=all"
-        soup = get_soup(all_url, session)
-        rows, total = parse_all_machine_table(soup, report_url, target_date, expected_total)
-        print(f"Verified all-machine table: {target_date} total={total} included={len(rows)}")
-        return rows, len(rows)
-    except Exception as exc:
-        print(f"All-machine table unavailable for {target_date}: {exc!r}; using category fallback")
-    # Never use a direct recovery candidate without verifying the date and hall.
-    day = datetime.strptime(target_date, "%Y-%m-%d").date()
-    ok, titles = verify_report_page_in_browser(report_url, f"{day.month}/{day.day}")
-    if not ok:
-        raise RuntimeError(f"店舗・日付の確認失敗: {target_date} {titles[:3]}")
-    return get_browser_category_rows(report_url)
+    """Use the public data only. Preserve partial observations without marking them full."""
+    with requests.Session() as session:
+        session.headers.update({"User-Agent":"IslandAshikagaTracker/1.0 (public report collection)", "Accept":"text/html"})
+        top = fetch(session, report_url)
+        if not valid_heading(top,target_date):
+            raise ValueError(f"Report hall/date not verified: {target_date}")
+        full = fetch(session, report_url.rstrip("/") + "/?kishu=all")
+        rows = parse_full(top, full, target_date)
+    # Do not erase any previously recorded signed values or replace a differing source.
+    known = {}
+    for folder in (ALL_DATA_DIR, HISTORY_DIR):
+        for old in read_rows(folder/f"{target_date}.csv"):
+            if old.get("diff") not in (None,""):
+                n=int(old["number"])
+                value=(old["machine"],int(old["diff"]))
+                if n in known and known[n]!=value:
+                    raise ValueError(f"Existing daily snapshots conflict: {target_date}/{n}")
+                known[n]=value
+    current={int(r["number"]):r for r in rows}
+    for n,(machine,diff) in known.items():
+        row=current.get(n)
+        if row is None or row["machine"]!=machine or (row["diff"] is not None and row["diff"]!=diff):
+            raise ValueError(f"Source conflicts with preserved data: {target_date}/{n}")
+        row["diff"]=diff
+    rows=save_archive(target_date,rows,report_url)
+    if not inspect(rows).source_count_verified:
+        raise ValueError(f"Partial public report saved: {target_date} {inspect(rows).numeric}/{len(rows)} signed values")
+    return sorted(({"machine":r["machine"],"number":int(r["number"]),"diff":int(r["diff"])}
+                   for r in rows),key=lambda r:(-r["diff"],r["number"])),len(rows)
 
 
 def collect_rows(target_date: str) -> tuple[list[dict], str]:
-    session = requests.Session()
-    session.headers.update(HEADERS)
-    if target_date == "2026-12-15":
-        report_url = "https://min-repo.com/3531591/"
-    else:
-        report_url = find_report_url(target_date, session)
-    rows, parsed_count = collect_verified_report(report_url, target_date)
-    print(f"Verified individual machines: {parsed_count}")
-    return rows, report_url + "（ブラウザで機種別ページを個別取得）"
-
+    with requests.Session() as session:
+        session.headers.update({"User-Agent":"IslandAshikagaTracker/1.0 (public report collection)", "Accept":"text/html"})
+        report_url=find_report_url(target_date,session)
+    rows, parsed_count = collect_verified_report(report_url,target_date)
+    print(f"Verified source row count: {parsed_count}")
+    return rows, report_url
 
 
 def read_manual_event_info(target_date: str) -> list[str]:
@@ -920,18 +819,21 @@ def save_history(rows: list[dict], target_date: str) -> None:
     """Save all collected rows; positive-day calculations filter diff > 0."""
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)
     path = HISTORY_DIR / f"{target_date}.csv"
-    with path.open("w", newline="", encoding="utf-8-sig") as f:
+    tmp=path.with_suffix(".tmp")
+    with tmp.open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=["machine", "number", "diff"], extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
+    tmp.replace(path)
 
 
-def save_all_data(rows: list[dict], target_date: str, report_url: str) -> None:
+def save_all_data(rows: list[dict], target_date: str, report_url: str, *, verified_count: bool = False) -> None:
     """Save all collected machines, including negative and zero differences."""
     ALL_DATA_DIR.mkdir(parents=True, exist_ok=True)
     path = ALL_DATA_DIR / f"{target_date}.csv"
-    with path.open("w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.DictWriter(f, fieldnames=["machine", "number", "diff", "graph_url", "report_url"])
+    tmp=path.with_suffix(".tmp")
+    with tmp.open("w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=["machine", "number", "diff", "graph_url", "report_url", "expected_included"])
         writer.writeheader()
         for row in rows:
             writer.writerow({
@@ -940,7 +842,9 @@ def save_all_data(rows: list[dict], target_date: str, report_url: str) -> None:
                 "diff": row["diff"],
                 "graph_url": f"{report_url}?num={row['number']}",
                 "report_url": report_url,
+                "expected_included": len(rows) if verified_count else "",
             })
+    tmp.replace(path)
 
 
 def main() -> None:
@@ -958,7 +862,7 @@ def main() -> None:
 
     # Keep the full daily dataset separate; legacy reports remain positive-only.
     save_history(all_rows, target)
-    save_all_data(all_rows, target, report_url)
+    save_all_data(all_rows, target, report_url, verified_count=True)
     rows = [row for row in all_rows if row["diff"] > 0]
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

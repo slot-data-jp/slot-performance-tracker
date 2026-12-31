@@ -49,5 +49,70 @@ class HistoricalCategoryTests(unittest.TestCase):
         self.assertEqual(parse_category(soup,"2025-12-26","L東京喰種"),{"593":-28,"594":-1329})
 
 
+class DataQualityTests(unittest.TestCase):
+    def row(self, number, diff, expected=None):
+        return {"machine":"A","number":str(number),"diff":diff,
+                "report_url":"https://min-repo.com/123/",
+                "expected_included":expected}
+
+    def test_partial_and_exact_source_count(self):
+        from data_quality import inspect, full_candidate
+        positive=[self.row(i,100) for i in range(1,251)]
+        self.assertFalse(full_candidate(positive))
+        self.assertFalse(full_candidate([self.row(1,-10),self.row(2,"")],archive=True))
+        self.assertTrue(full_candidate([self.row(1,0,2),self.row(2,0,2)]))
+        self.assertFalse(full_candidate([self.row(1,-10,2)]))
+        self.assertFalse(full_candidate([self.row(1,-10),self.row(1,-10)],archive=True))
+        self.assertEqual(inspect([self.row(1,0),self.row(2,None)]).numeric,1)
+
+    def test_missing_report_restored_without_network(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from data_quality import generate_missing_report
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            rows=[self.row(1,100,2),self.row(2,-20,2)]
+            self.assertTrue(generate_missing_report(root,"2026-12-01",rows,"https://min-repo.com/123/"))
+            path=root/"output/2026-12-01.md"
+            self.assertIn("1番台 +100枚",path.read_text())
+            self.assertNotIn("2番台",path.read_text())
+            self.assertFalse(generate_missing_report(root,"2026-12-01",rows,"https://min-repo.com/123/"))
+
+    def test_archive_merge_preserves_prior_value(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from collect_monthly_history import save_archive
+        with TemporaryDirectory() as tmp, patch("collect_monthly_history.ARCHIVE",Path(tmp)), patch("collect_monthly_history.ROOT",Path(tmp)):
+            url="https://min-repo.com/123/"
+            rows=[{"machine":"A","number":321,"diff":-10,"expected_included":2},
+                  {"machine":"A","number":322,"diff":None,"expected_included":2}]
+            save_archive("2026-12-01",rows,url)
+            result=save_archive("2026-12-01",[
+                dict(rows[0],diff=None),dict(rows[1],diff=20)],url)
+            self.assertEqual([r["diff"] for r in result],[-10,20])
+            with self.assertRaises(ValueError):
+                save_archive("2026-12-01",[dict(rows[0],diff=99),dict(rows[1],diff=20)],url)
+
+    def test_source_count_and_wrong_day(self):
+        from bs4 import BeautifulSoup
+        from collect_monthly_history import parse_full
+        top=BeautifulSoup("<h1>2026/12/01 アイランド足利店</h1><table><tr><th>勝率</th><td>1/2</td></tr></table>","html.parser")
+        full=BeautifulSoup("<h1>2026/12/01 アイランド足利店</h1><h2>全台データ一覧</h2><table><tr><th>機種</th><th>台番</th><th>差枚</th></tr><tr><td>A</td><td>321</td><td>0</td></tr><tr><td>A</td><td>322</td><td>-</td></tr></table>","html.parser")
+        rows=parse_full(top,full,"2026-12-01")
+        self.assertEqual([r["diff"] for r in rows],[0,None])
+        self.assertEqual(rows[0]["expected_included"],2)
+        with self.assertRaises(ValueError):
+            parse_full(top,full,"2025-12-01")
+        full.find_all("tr")[-1].decompose()
+        with self.assertRaises(ValueError):
+            parse_full(top,full,"2026-12-01")
+
+    def test_retry_cooldown_and_legacy_records(self):
+        from collect_monthly_history import retry_ready, defer, retry_count
+        self.assertTrue(retry_ready(3))
+        self.assertFalse(retry_ready(defer(3)))
+        self.assertEqual(retry_count(defer(3)),4)
+
 if __name__ == "__main__":
     unittest.main()

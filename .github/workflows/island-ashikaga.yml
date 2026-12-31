@@ -14,6 +14,8 @@ on:
       - "island_ashikaga/backfill_history.py"
       - "island_ashikaga/build_site.py"
       - "island_ashikaga/collect_monthly_history.py"
+      - "island_ashikaga/data_quality.py"
+      - "island_ashikaga/test_rolling_diff.py"
       - "island_ashikaga/osumitsuki.csv"
       - "island_ashikaga/requirements.txt"
 
@@ -43,54 +45,25 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
         run: |
           python - <<'PY'
-          import csv
-          import os
-          from datetime import datetime, timedelta, timezone
+          import os, sys
+          from datetime import datetime, timedelta
           from pathlib import Path
-          root = Path("island_ashikaga")
-          target = datetime.now(timezone(timedelta(hours=9))).date() - timedelta(days=1)
-          retry = os.environ["EVENT_NAME"] == "schedule" and os.environ["SCHEDULE"] != "0 20 * * *"
-          def complete(day):
-              try:
-                  with (root / "all_machines" / f"{day}.csv").open(encoding="utf-8-sig", newline="") as f:
-                      full = list(csv.DictReader(f))
-                  with (root / "history" / f"{day}.csv").open(encoding="utf-8-sig", newline="") as f:
-                      history = list(csv.DictReader(f))
-                  key = lambda r: (r["machine"], int(r["number"]), int(r["diff"]))
-                  return (len(full) >= 250 and len({int(r["number"]) for r in full}) == len(full)
-                          and any(int(r["diff"]) <= 0 for r in full)
-                          and {key(r) for r in full} == {key(r) for r in history}
-                          and (root / "output" / f"{day}.md").is_file())
-              except (OSError, ValueError, KeyError):
-                  return False
-          daily_needed = not retry or not complete(target.isoformat())
-          history_needed = not retry or any(not complete((target - timedelta(days=i)).isoformat()) for i in range(1, 30))
-          import sys
-          sys.path.insert(0, str(root))
-          # Archive needs only stdlib for this gate; dependencies are installed later.
-          import json
-          from datetime import date
-          archive = root / "monthly_history"
-          state = archive / "attempts.json"
-          attempts = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
-          first = date(2025, 12, 26)
-          cutoff = target - timedelta(days=29)
-          archive_needed = any(not (root/"all_machines"/f"{day}.csv").exists()
-                               and not (archive/f"{day}.csv").exists() and attempts.get(day,0)<3
-                               for day in ((first+timedelta(days=i)).isoformat() for i in range(max(0,(cutoff-first).days+1))))
-          repair_state = archive / "repair_attempts.json"
-          repaired_attempts = json.loads(repair_state.read_text(encoding="utf-8")) if repair_state.exists() else {}
-          for path in archive.glob("????-??-??.csv"):
-              with path.open(encoding="utf-8-sig", newline="") as f:
-                  if any(not r.get("diff") and repaired_attempts.get(path.stem+"|"+r["machine"],0)<2 for r in csv.DictReader(f)):
-                      archive_needed = True
-                      break
-          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              print(f"archive_needed={str(archive_needed).lower()}", file=f)
-              print(f"daily_needed={str(daily_needed).lower()}", file=f)
-              print(f"history_needed={str(history_needed).lower()}", file=f)
-              print(f"needed={str(daily_needed or history_needed or archive_needed).lower()}", file=f)
-          print(f"Target {target}: daily_needed={daily_needed}, history_needed={history_needed}")
+          root=Path("island_ashikaga")
+          sys.path.insert(0,str(root))
+          from data_quality import JST, day_complete, regenerate_reports
+          target=datetime.now(JST).date()-timedelta(days=1)
+          event=os.environ["EVENT_NAME"]
+          schedule=os.environ["SCHEDULE"]
+          daily_needed=not day_complete(root,target.isoformat())
+          history_needed=any(not day_complete(root,(target-timedelta(days=i)).isoformat()) for i in range(30))
+          # Old history repair runs once daily, plus manual dispatch/code updates.
+          archive_needed=event!="schedule" or schedule=="0 20 * * *"
+          local_reports=bool(regenerate_reports(root))
+          needed=daily_needed or history_needed or archive_needed or local_reports or event!="schedule"
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              for k,v in {"daily_needed":daily_needed,"history_needed":history_needed,"archive_needed":archive_needed,"needed":needed}.items():
+                  print(f"{k}={str(v).lower()}",file=f)
+          print(f"Target {target}: daily={daily_needed}, recent_history={history_needed}, archive={archive_needed}, local_reports={local_reports}")
           PY
 
       - name: Set up Python
@@ -105,8 +78,8 @@ jobs:
         if: steps.retry_gate.outputs.needed == 'true'
         run: pip install -r island_ashikaga/requirements.txt
 
-      - name: Install Chromium for browser fallback
-        if: steps.retry_gate.outputs.needed == 'true'
+      - name: Install Chromium for P-WORLD inventory
+        if: steps.retry_gate.outputs.daily_needed == 'true'
         run: python -m playwright install chromium
 
       - name: Install Markdown renderer
@@ -122,6 +95,7 @@ jobs:
         if: steps.retry_gate.outputs.daily_needed == 'true' && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[saved-history-rebuild]'))
         timeout-minutes: 10
         run: |
+          mkdir -p island_ashikaga/output
           set -o pipefail
           python island_ashikaga/main.py 2>&1 | tee island_ashikaga/output/latest-run.log
 
@@ -137,14 +111,26 @@ jobs:
           python island_ashikaga/backfill_history.py 2>&1 | tee -a island_ashikaga/output/latest-run.log
 
       - name: Collect bounded monthly historical batch
+        id: archive
         if: steps.retry_gate.outputs.archive_needed == 'true'
         continue-on-error: true
         timeout-minutes: 8
-        run: python island_ashikaga/collect_monthly_history.py
+        run: |
+          if [ -f island_ashikaga/.source-unavailable ]; then
+            echo "Source requests paused for this run"
+          else
+            python island_ashikaga/collect_monthly_history.py
+          fi
 
       - name: Test rolling difference calculation
         if: steps.retry_gate.outputs.needed == 'true'
         run: python island_ashikaga/test_rolling_diff.py
+
+      - name: Audit saved data integrity
+        id: integrity
+        if: steps.retry_gate.outputs.needed == 'true'
+        continue-on-error: true
+        run: python island_ashikaga/data_quality.py
 
       - name: Build website from daily Markdown reports
         if: steps.retry_gate.outputs.needed == 'true'
@@ -165,6 +151,7 @@ jobs:
           git add island_ashikaga/output/*.md island_ashikaga/history/ island_ashikaga/inventory/ island_ashikaga/all_machines/
           if [ -d island_ashikaga/monthly_history ]; then git add island_ashikaga/monthly_history/; fi
           if [ -f island_ashikaga/output/latest-run.log ]; then git add island_ashikaga/output/latest-run.log; fi
+          if [ -f island_ashikaga/output/integrity.json ]; then git add island_ashikaga/output/integrity.json; fi
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
@@ -185,29 +172,12 @@ jobs:
       - name: Check collection completeness
         if: always() && steps.retry_gate.outputs.needed == 'true'
         env:
+          AUDIT_OUTCOME: ${{ steps.integrity.outcome }}
           DAILY_OUTCOME: ${{ steps.collect_daily.outcome }}
           BACKFILL_OUTCOME: ${{ steps.backfill.outcome }}
+          ARCHIVE_OUTCOME: ${{ steps.archive.outcome }}
         run: |
-          python - <<'PY'
-          import csv
-          import os
-          from datetime import datetime, timedelta, timezone
-          from pathlib import Path
-          end = datetime.now(timezone(timedelta(hours=9))).date() - timedelta(days=1)
-          missing = []
-          for i in range(30):
-              day = (end - timedelta(days=i)).isoformat()
-              for folder in ("history", "all_machines"):
-                  path = Path("island_ashikaga") / folder / f"{day}.csv"
-                  if not path.is_file():
-                      missing.append(f"{folder}/{day}")
-                      continue
-                  with path.open(encoding="utf-8-sig", newline="") as f:
-                      rows = list(csv.DictReader(f))
-                  if not rows or (folder == "all_machines" and (len(rows) < 250 or not any(int(r["diff"]) <= 0 for r in rows))):
-                      missing.append(f"{folder}/{day} incomplete")
-          if missing:
-              print("::warning::Incomplete coverage: " + ", ".join(missing))
-          if missing or "failure" in (os.environ["DAILY_OUTCOME"], os.environ["BACKFILL_OUTCOME"]):
-              raise SystemExit(1)
-          PY
+          if [ "$AUDIT_OUTCOME" != success ] || [ "$DAILY_OUTCOME" = failure ] || [ "$BACKFILL_OUTCOME" = failure ] || [ "$ARCHIVE_OUTCOME" = failure ]; then
+            echo "::warning::Collection incomplete; see output/integrity.json and job logs"
+            exit 1
+          fi

@@ -13,16 +13,16 @@ Traceback (most recent call last):
     raise ValueError(f"Partial public report saved: {target_date} {inspect(rows).numeric}/{len(rows)} signed values")
 ValueError: Partial public report saved: 2026-12-31 155/322 signed values
 Locally restored missing reports: []
-Backfill queue: ['2026-12-26', '2026-12-27', '2026-12-28']
-Unit history https://min-repo.com/3560863/?num=447: No unit history table
-Unit history https://min-repo.com/3560863/?num=493: No unit history table
-Unit history https://min-repo.com/3560863/?num=496: No unit history table
-Unit history https://min-repo.com/3560863/?num=500: No unit history table
-Unit history https://min-repo.com/3560863/?num=503: No unit history table
+Backfill queue: ['2026-12-29', '2026-12-30', '2026-12-26']
+Unit history https://min-repo.com/3560863/?num=506: No unit history table
+Unit history https://min-repo.com/3560863/?num=630: No unit history table
+Unit history https://min-repo.com/3560863/?num=332: No unit history table
+Unit history https://min-repo.com/3560863/?num=346: No unit history table
+Unit history https://min-repo.com/3560863/?num=356: No unit history table
+Number-order data 2026-12-29: +0
+Pending 2026-12-29 Partial public report saved: 2026-12-29 208/322 signed values
+Number-order data 2026-12-30: +0
+Pending 2026-12-30 Partial public report saved: 2026-12-30 133/322 signed values
 Number-order data 2026-12-26: +0
 Pending 2026-12-26 Partial public report saved: 2026-12-26 155/322 signed values
-Number-order data 2026-12-27: +0
-Pending 2026-12-27 Partial public report saved: 2026-12-27 137/322 signed values
-Number-order data 2026-12-28: +0
-Pending 2026-12-28 Partial public report saved: 2026-12-28 111/322 signed values
 Recent days still incomplete: ['2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']

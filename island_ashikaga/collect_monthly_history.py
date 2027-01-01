@@ -18,6 +18,10 @@ START = date(2025, 12, 26)  # Reopened after renovation; Dec 1–25 closed.
 JST = timezone(timedelta(hours=9))
 STATE = ARCHIVE / "attempts.json"
 KNOWN = {
+    "2026-11-01": "https://min-repo.com/3445495/",
+    "2026-11-02": "https://min-repo.com/3447181/",
+    "2026-11-08": "https://min-repo.com/3459185/",
+    "2026-11-13": "https://min-repo.com/3469220/",
     "2025-12-31": "https://min-repo.com/2828680/",
     "2025-12-30": "https://min-repo.com/2826285/",
     "2025-12-29": "https://min-repo.com/2824348/",
@@ -61,7 +65,7 @@ def pending_days():
     days = [(START + timedelta(days=i)).isoformat() for i in range(max(0, (end-START).days+1))]
     return sorted((d for d in days if not archive_complete(ROOT,d)
                    and not (ARCHIVE/f"{d}.csv").exists() and retry_ready(attempts.get(d))),
-                  key=lambda d: (retry_count(attempts.get(d)),
+                  key=lambda d: (d not in KNOWN, retry_count(attempts.get(d)),
                                  not (ROOT/"history"/f"{d}.csv").exists(), d))
 
 def fetch(session, url):
@@ -299,6 +303,92 @@ def parse_category(soup, day, machine):
             result[num]=int(diff)
     return result
 
+def unit_values(page, day, number, machine):
+    """Read the dated 10-day table only for the matching store, model and unit."""
+    if not valid_heading(page,day):
+        raise ValueError("Unverified history date or hall")
+    labels = [a.get_text(" ",strip=True) for a in page.find_all("a")]
+    if not any(x == machine or x.startswith(machine+" のデータ一覧") or
+               x.startswith(machine+"のデータ一覧") for x in labels):
+        raise ValueError("Unit model not verified")
+    heading = next((h for h in page.find_all(["h2","h3","h4"])
+                    if re.sub(r"\s+","",h.get_text()) == f"{number}番台過去10日間データ"),None)
+    table = heading.find_next(["table","h2","h3","h4"]) if heading else None
+    if not table or table.name != "table" or table.find("table"):
+        raise ValueError("No unit history table")
+    trs = table.find_all("tr")
+    if not trs or [c.get_text(strip=True) for c in trs[0].find_all(["td","th"])][:2] != ["日付","差枚"]:
+        raise ValueError("Unexpected history header")
+    end = date.fromisoformat(day)
+    allowed = {(d.month,d.day):d for d in (end-timedelta(days=i) for i in range(10))}
+    values = {}
+    for tr in trs[1:]:
+        cells = tr.find_all(["td","th"])
+        if len(cells)<2:
+            continue
+        label = unicodedata.normalize("NFKC",cells[0].get_text("",strip=True))
+        m = re.fullmatch(r"(?:(\d{4})/)?(\d{1,2})/(\d{1,2})(?:\([月火水木金土日]\))?",label)
+        value = signed_text(cells[1])
+        if not m or not re.fullmatch(r"[+-]?\d+",value):
+            continue
+        d = allowed.get((int(m[2]),int(m[3])))
+        if not d or m[1] and d.year != int(m[1]):
+            continue
+        key = d.isoformat()
+        if key in values and values[key]!=int(value):
+            raise ValueError("Contradictory unit values")
+        values[key] = int(value)
+    return values
+
+
+def repair_unit_history(session, target, budget=5):
+    """Bound reads, prioritise units with multiple missing days; preserve all existing values."""
+    state = ARCHIVE/"unit_attempts.json"
+    seen = json.loads(state.read_text()) if state.exists() else {}
+    days,links,missing = {},{},{}
+    for i in range(10):
+        day = (target-timedelta(days=i)).isoformat()
+        rows = read_rows(ARCHIVE/f"{day}.csv")
+        if not source_url(rows) or not inspect(rows).intact:
+            continue
+        days[day] = {r["number"]:r for r in rows}
+        for r in rows:
+            key = (r["number"],r["machine"])
+            links.setdefault(key,(day,r["report_url"]+"?num="+r["number"]))
+            if r["diff"]=="":
+                missing[key] = missing.get(key,0)+1
+    seen = {k:v for k,v in seen.items() if k in {n for n,_ in missing}}
+    tasks = sorted(missing,key=lambda k:(seen.get(k[0],""),-missing[k],int(k[0])))
+    for number,machine in tasks[:budget]:
+        if STOP_MARKER.exists():
+            break
+        day, url = links[number,machine]
+        seen[number] = datetime.now(JST).isoformat()
+        state.write_text(json.dumps(seen,sort_keys=True,indent=2)+"\n")
+        try:
+            values = unit_values(fetch(session,url),day,number,machine)
+            updates = []
+            for d,v in values.items():
+                old = days.get(d,{}).get(number)
+                if not old or old["machine"]!=machine:
+                    continue
+                if old["diff"] and int(old["diff"])!=v:
+                    raise ValueError(f"Conflicting history {d}/{number}")
+                if old["diff"]=="":
+                    for folder in ("all_machines","history"):
+                        for r in read_rows(ROOT/folder/f"{d}.csv"):
+                            if r["number"]==number and (r["machine"]!=machine or
+                                    (r["diff"] and int(r["diff"])!=v)):
+                                raise ValueError(f"Conflicting daily snapshot {d}/{number}")
+                    updates.append((d,v))
+            for d,v in updates:
+                days[d][number]["diff"]=str(v)
+                write_archive(ARCHIVE/f"{d}.csv",days[d].values())
+            print(f"Unit history {url}: {len(values)} numeric, restored {updates}")
+        except (ValueError,requests.RequestException) as exc:
+            print(f"Unit history {url}: {exc}")
+
+
 def repair_saved_day(session):
     """Bounded supplemental read of ordinary public category links; preserve known values."""
     repair_state=ARCHIVE/"repair_attempts.json"
@@ -388,13 +478,6 @@ def main():
     print(f"Historical batch: {days}")
     with requests.Session() as session:
         session.headers.update({"User-Agent":"IslandAshikagaTracker/1.0 (historical public report collection)", "Accept":"text/html"})
-        try:
-            repair_saved_day(session)
-        except StopBatch as exc:
-            print(f"Stopped archive requests: {exc}")
-            return
-        except (requests.RequestException,ValueError) as exc:
-            print(f"Supplemental repair unavailable: {exc}")
         for day in days:
             try:
                 url=report_url(session,day)
@@ -406,12 +489,19 @@ def main():
                 missing=sum(r["diff"] in (None,"") for r in rows)
                 print(f"Historical saved {day}: {len(rows)} machines; missing signed values={missing}")
             except StopBatch as exc:
+                attempts[day]=defer(attempts.get(day))
+                STATE.write_text(json.dumps(attempts,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
                 print(f"Stopped batch without retry: {exc}")
                 break
             except (requests.RequestException,ValueError) as exc:
                 attempts[day]=defer(attempts.get(day))
                 print(f"Historical unavailable {day}: {exc}")
             STATE.write_text(json.dumps(attempts,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+        if not STOP_MARKER.exists():
+            try:
+                repair_saved_day(session)
+            except (StopBatch,requests.RequestException,ValueError) as exc:
+                print(f"Supplemental repair unavailable: {exc}")
     print(f"Historical remaining eligible days: {len(pending_days())}; deferred after failed attempts: {sum(not retry_ready(n) for n in attempts.values())}")
 
 if __name__=="__main__":

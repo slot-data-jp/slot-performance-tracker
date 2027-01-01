@@ -174,6 +174,21 @@ class ReconciliationTests(unittest.TestCase):
         self.assertIn("325番台 +25枚",result)
         self.assertNotIn("323番台",result)
 
+    def test_machine_history_signed_dates_and_identity(self):
+        from bs4 import BeautifulSoup
+        from collect_monthly_history import unit_values
+        page=BeautifulSoup("""<h1>2027/1/1 アイランド足利店</h1>
+        <a>A のデータ一覧に戻る</a><h3>321番台 過去10日間データ</h3>
+        <table><tr><th>日付</th><th>差枚</th></tr>
+        <tr><td>1/1(金)</td><td>-</td></tr>
+        <tr><td>12/31(木)</td><td>−1,200</td></tr>
+        <tr><td>12/30(水)</td><td>0</td></tr>
+        <tr><td>12/3(木)</td><td>500</td></tr></table>""","html.parser")
+        self.assertEqual(unit_values(page,"2027-01-01","321","A"),{"2026-12-31":-1200,"2026-12-30":0})
+        for pair in (("322","A"),("321","B")):
+            with self.assertRaises(ValueError):
+                unit_values(page,"2027-01-01",*pair)
+
     def test_saved_source_precedes_ranking_request(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory

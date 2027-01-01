@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta
 from main import (ALL_DATA_DIR, HISTORY_DIR, find_report_url, collect_verified_report,
                   save_all_data, save_history)
-from collect_monthly_history import StopBatch, STOP_MARKER
+from collect_monthly_history import StopBatch, STOP_MARKER, repair_unit_history
 from data_quality import JST, ROOT, read_rows, inspect, full_candidate, day_complete, generate_missing_report, regenerate_reports, source_url
 import requests
 import json
@@ -71,6 +71,10 @@ def main():
     print("Backfill queue:", batch)
     with requests.Session() as session:
         session.headers.update({"User-Agent":"IslandAshikagaTracker/1.0 (public report collection)","Accept":"text/html"})
+        try:
+            repair_unit_history(session,target)
+        except StopBatch as exc:
+            print("Stopped unit reads:",exc)
         for day in batch:
             if STOP_MARKER.exists():
                 print("Source temporarily unavailable; leaving pending days intact.")

@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 import requests
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
-from collect_monthly_history import fetch, rendered_full, report_url as public_report_url, save_archive, StopBatch, valid_heading
+from collect_monthly_history import fetch, read_full, report_url as public_report_url, save_archive, StopBatch, valid_heading
 from data_quality import full_candidate, inspect, read_rows
 
 JST = timezone(timedelta(hours=9))
@@ -429,7 +429,7 @@ def collect_verified_report(report_url: str, target_date: str) -> tuple[list[dic
         top = fetch(session, report_url)
         if not valid_heading(top,target_date):
             raise ValueError(f"Report hall/date not verified: {target_date}")
-        rows = rendered_full(session,report_url.rstrip("/") + "/?kishu=all",target_date,top)
+        rows = read_full(session,report_url.rstrip("/") + "/?kishu=all",target_date,top)
     # Do not erase any previously recorded signed values or replace a differing source.
     known = {}
     for folder in (ALL_DATA_DIR, HISTORY_DIR):

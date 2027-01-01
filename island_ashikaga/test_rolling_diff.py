@@ -131,16 +131,16 @@ class SignedRecoveryTests(unittest.TestCase):
 
     def test_negative_sign_and_missing_marker(self):
         from bs4 import BeautifulSoup
-        from collect_monthly_history import signed_text, merge_visible
+        from collect_monthly_history import signed_text, merge_signed
         cells=BeautifulSoup("<td>−2,559枚</td><td>－９３１</td><td>-</td>","html.parser").find_all("td")
         self.assertEqual([signed_text(c) for c in cells],["-2559","-931","-"])
         row={"machine":"A","number":603,"diff":None}
-        self.assertEqual(merge_visible([row],[dict(row,diff=-2559)])[0]["diff"],-2559)
-        self.assertIsNone(merge_visible([row],[row])[0]["diff"])
+        self.assertEqual(merge_signed([row],[dict(row,diff=-2559)])[0]["diff"],-2559)
+        self.assertIsNone(merge_signed([row],[row])[0]["diff"])
         with self.assertRaises(ValueError):
-            merge_visible([row],[dict(row,number=604,diff=-2)])
+            merge_signed([row],[dict(row,number=604,diff=-2)])
         with self.assertRaises(ValueError):
-            merge_visible([dict(row,diff=0)],[dict(row,diff=-2559)])
+            merge_signed([dict(row,diff=0)],[dict(row,diff=-2559)])
 
 if __name__ == "__main__":
     unittest.main()

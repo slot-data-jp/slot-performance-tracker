@@ -78,8 +78,8 @@ jobs:
         if: steps.retry_gate.outputs.needed == 'true'
         run: pip install -r island_ashikaga/requirements.txt
 
-      - name: Install Chromium for public reports and P-WORLD inventory
-        if: steps.retry_gate.outputs.needed == 'true'
+      - name: Install Chromium for P-WORLD inventory
+        if: steps.retry_gate.outputs.daily_needed == 'true' && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[backfill-only]'))
         run: python -m playwright install chromium
 
       - name: Install Markdown renderer
@@ -92,7 +92,7 @@ jobs:
       - name: Collect yesterday's positive machines
         id: collect_daily
         continue-on-error: true
-        if: steps.retry_gate.outputs.daily_needed == 'true' && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[saved-history-rebuild]'))
+        if: steps.retry_gate.outputs.daily_needed == 'true' && (github.event_name != 'push' || (!contains(github.event.head_commit.message, '[saved-history-rebuild]') && !contains(github.event.head_commit.message, '[backfill-only]')))
         timeout-minutes: 10
         run: |
           mkdir -p island_ashikaga/output

@@ -120,71 +120,24 @@ def signed_text(cell):
     text=unicodedata.normalize("NFKC",cell.get_text("",strip=True))
     return re.sub(r"\s+","",text.replace("−","-").replace(",","").replace("枚",""))
 
-def rendered_full(session, url, day, top):
-    """Read one public page as displayed. Keep its initial HTML as a fallback."""
-    from playwright.sync_api import sync_playwright, Error, TimeoutError as BrowserTimeout
-    if STOP_MARKER.exists():
-        raise StopBatch("Source unavailable this run")
+def read_full(session, url, day, top):
+    """Parse the ordinary public report, including explicit signed values."""
     if not re.fullmatch(r"https://min-repo\.com/\d+/\?kishu=all",url):
         raise ValueError("Unexpected report URL")
-    with sync_playwright() as pw:
-        try:
-            browser=pw.chromium.launch(headless=True)
-        except Error:
-            print("Chromium unavailable, reading static public report")
-            return parse_full(top,fetch(session,url),day)
-        try:
-            time.sleep(5)
-            page=browser.new_page(locale="ja-JP", timezone_id="Asia/Tokyo")
-            try:
-                response=page.goto(url,wait_until="domcontentloaded",timeout=35000)
-                if not response or response.status in (401,403,429,503) or response.headers.get("retry-after"):
-                    stop_source(f"Source unavailable: {url}")
-                if not response.ok or page.url!=url:
-                    raise ValueError(f"Unexpected report response {response.status}: {page.url}")
-                initial=response.body()
-                if not initial.strip() or re.search(r"access denied|just a moment|verify you are human|forbidden|captcha",page.title(),re.I):
-                    stop_source(f"Source unavailable: {url}")
-                raw=BeautifulSoup(initial,"html.parser")
-                if not valid_heading(raw,day):
-                    raise ValueError("Unverified report identity")
-                try:
-                    page.wait_for_function(
-                        """() => {
-                          const cells=Array.from(document.querySelectorAll('td.samai_cell'));
-                          return cells.length && cells.every(c=>/^[+＋−－-]?[0-9０-９,，]+枚?$/.test(c.innerText.trim()));
-                        }""", timeout=6500)
-                except BrowserTimeout:
-                    pass
-                if page.url!=url:
-                    raise ValueError("Report moved during rendering")
-                visible=BeautifulSoup(page.content(),"html.parser")
-                raw_rows=parse_full(top,raw,day)
-                try:
-                    shown=parse_full(top,visible,day)
-                except ValueError as error:
-                    print("Could not verify rendered report:",error)
-                    return raw_rows
-                rows=merge_visible(raw_rows,shown)
-                print("Signed observations",day,"initial",inspect(raw_rows).numeric,
-                      "displayed",inspect(rows).numeric,"total",len(rows))
-                return rows
-            except Error as error:
-                stop_source(f"Report loading failed: {error}")
-        finally:
-            browser.close()
+    return parse_full(top,fetch(session,url),day)
 
-def merge_visible(raw,shown):
+def merge_signed(raw,shown):
+    """A supplemental table may fill a subset of the exact day and machine list."""
     key=lambda r:(r["machine"],int(r["number"]))
     values={key(r):r["diff"] for r in shown}
-    if len(values)!=len(shown) or set(values)!={key(r) for r in raw}:
-        raise ValueError("Rendered machine list mismatch")
+    if len(values)!=len(shown) or not set(values).issubset({key(r) for r in raw}):
+        raise ValueError("Supplemental machine list mismatch")
     result=[]
     for row in raw:
-        old,new=row["diff"],values[key(row)]
-        if old is not None and new is not None and old!=new:
-            raise ValueError("Conflicting signed value in rendered report")
-        result.append(dict(row,diff=new if old is None else old))
+        old,new=row["diff"],values.get(key(row))
+        if old not in (None,"") and new not in (None,"") and int(old)!=int(new):
+            raise ValueError("Conflicting signed value in supplemental report")
+        result.append(dict(row,diff=new if old in (None,"") and new not in (None,"") else old))
     return result
 
 def parse_full(top, full, day):
@@ -262,20 +215,17 @@ def save_archive(day, rows, url):
             new[n]["diff"]=prior
     # Independent public machine-history entries may only fill an exact matching
     # day, machine and number. Preserve the source and refuse disagreements.
+    verified=[]
     for record in read_rows(ROOT/"verified_history.csv"):
         if record["day"]!=day:
             continue
         n=int(record["number"])
-        value=int(record["diff"])
         if not re.fullmatch(rf"https://min-repo\.com/\d+/\?num={n}",record["source"]):
             raise ValueError("Invalid machine source")
-        if n not in new or new[n]["machine"]!=record["machine"]:
-            raise ValueError(f"Machine history identity conflict: {day}/{n}")
-        if new[n]["diff"] not in (None,"") and int(new[n]["diff"])!=value:
-            raise ValueError(f"Machine history signed value conflict: {day}/{n}")
-        new[n]["diff"]=value
-    write_archive(path,list(new.values()))
-    return list(new.values())
+        verified.append({"number":n,"machine":record["machine"],"diff":int(record["diff"])})
+    merged=merge_signed(list(new.values()),verified)
+    write_archive(path,merged)
+    return merged
 
 def write_archive(path, rows):
     tmp=path.with_suffix(".tmp")
@@ -345,7 +295,7 @@ def repair_saved_day(session):
             return
         if retry_ready(attempts.get(full_key)):
             try:
-                refreshed=rendered_full(session,url.rstrip("/")+"/?kishu=all",day,top)
+                refreshed=read_full(session,url.rstrip("/")+"/?kishu=all",day,top)
                 rows=save_archive(day,refreshed,url)
                 if full_candidate(rows,archive=True):
                     attempts.pop(full_key,None)
@@ -420,7 +370,7 @@ def main():
                 top=fetch(session,url)
                 if not valid_heading(top,day):
                     raise ValueError("Hall or date not verified")
-                rows=save_archive(day,rendered_full(session,url+"?kishu=all",day,top),url)
+                rows=save_archive(day,read_full(session,url+"?kishu=all",day,top),url)
                 attempts.pop(day,None)
                 missing=sum(r["diff"] in (None,"") for r in rows)
                 print(f"Historical saved {day}: {len(rows)} machines; missing signed values={missing}")

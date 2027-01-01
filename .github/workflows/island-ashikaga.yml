@@ -78,8 +78,8 @@ jobs:
         if: steps.retry_gate.outputs.needed == 'true'
         run: pip install -r island_ashikaga/requirements.txt
 
-      - name: Install Chromium for P-WORLD inventory
-        if: steps.retry_gate.outputs.daily_needed == 'true'
+      - name: Install Chromium for public reports and P-WORLD inventory
+        if: steps.retry_gate.outputs.needed == 'true'
         run: python -m playwright install chromium
 
       - name: Install Markdown renderer
@@ -112,7 +112,7 @@ jobs:
 
       - name: Collect bounded monthly historical batch
         id: archive
-        if: steps.retry_gate.outputs.archive_needed == 'true'
+        if: steps.retry_gate.outputs.archive_needed == 'true' && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[recent-only]'))
         continue-on-error: true
         timeout-minutes: 8
         run: |

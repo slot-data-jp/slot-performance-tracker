@@ -5,6 +5,7 @@ from main import (ALL_DATA_DIR, HISTORY_DIR, find_report_url, collect_verified_r
 from collect_monthly_history import StopBatch, STOP_MARKER
 from data_quality import JST, ROOT, read_rows, inspect, full_candidate, day_complete, generate_missing_report, regenerate_reports, source_url
 import requests
+import json
 
 def normalized(rows):
     return [{"machine":r["machine"],"number":int(r["number"]),"diff":int(r["diff"])} for r in rows]
@@ -38,6 +39,15 @@ def restore_local(day):
     generate_missing_report(ROOT,day,rows,url)
     return day_complete(ROOT,day)
 
+def next_dates(root, pending, target, attempts, limit=3):
+    """Rotate retries, giving completely absent dates priority on equal attempt counts."""
+    def rank(day):
+        archive=root/"monthly_history"/f"{day}.csv"
+        full=root/"all_machines"/f"{day}.csv"
+        return (attempts.get(day,0), bool(read_rows(archive) or read_rows(full)), day)
+    return sorted(set(pending)-{target},key=rank)[:limit]
+
+
 def main():
     print("Locally restored missing reports:",regenerate_reports())
     target=datetime.now(JST).date()-timedelta(days=1)
@@ -53,12 +63,20 @@ def main():
             print(exc)
             pending.append(day)
     # At most three remote dates in a batch. A blocked source stops subsequent work.
+    state=ROOT/"monthly_history"/"recent_attempts.json"
+    state.parent.mkdir(exist_ok=True)
+    attempts=json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
+    attempts={d:n for d,n in attempts.items() if d in pending}
+    batch=next_dates(ROOT,pending,target.isoformat(),attempts)
+    print("Backfill queue:", batch)
     with requests.Session() as session:
         session.headers.update({"User-Agent":"IslandAshikagaTracker/1.0 (public report collection)","Accept":"text/html"})
-        for day in [d for d in pending if d != target.isoformat()][:3]:
+        for day in batch:
             if STOP_MARKER.exists():
                 print("Source temporarily unavailable; leaving pending days intact.")
                 break
+            attempts[day]=attempts.get(day,0)+1
+            state.write_text(json.dumps(attempts,sort_keys=True,indent=2)+"\n",encoding="utf-8")
             try:
                 url=find_report_url(day,session)
                 rows,_=collect_verified_report(url,day)

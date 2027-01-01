@@ -114,5 +114,33 @@ class DataQualityTests(unittest.TestCase):
         self.assertFalse(retry_ready(defer(3)))
         self.assertEqual(retry_count(defer(3)),4)
 
+class SignedRecoveryTests(unittest.TestCase):
+    def test_rotation_prioritizes_missing_days(self):
+        from backfill_history import next_dates
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"monthly_history").mkdir()
+            days=[f"2026-12-{n}" for n in range(31,25,-1)]
+            for day in days[:4]:
+                (root/"monthly_history"/f"{day}.csv").write_text("number,diff\n603,\n")
+            batch=next_dates(root,days,days[0],{})
+            self.assertEqual(batch,days[:2:-1])
+            self.assertEqual(next_dates(root,days,days[0],{d:1 for d in batch})[:2],days[2:0:-1])
+
+    def test_negative_sign_and_missing_marker(self):
+        from bs4 import BeautifulSoup
+        from collect_monthly_history import signed_text, merge_visible
+        cells=BeautifulSoup("<td>−2,559枚</td><td>－９３１</td><td>-</td>","html.parser").find_all("td")
+        self.assertEqual([signed_text(c) for c in cells],["-2559","-931","-"])
+        row={"machine":"A","number":603,"diff":None}
+        self.assertEqual(merge_visible([row],[dict(row,diff=-2559)])[0]["diff"],-2559)
+        self.assertIsNone(merge_visible([row],[row])[0]["diff"])
+        with self.assertRaises(ValueError):
+            merge_visible([row],[dict(row,number=604,diff=-2)])
+        with self.assertRaises(ValueError):
+            merge_visible([dict(row,diff=0)],[dict(row,diff=-2559)])
+
 if __name__ == "__main__":
     unittest.main()

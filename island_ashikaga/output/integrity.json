@@ -3,11 +3,15 @@
   "end": "2026-12-31",
   "complete_candidates": 41,
   "source_count_verified": 0,
-  "partial": 218,
-  "missing": 112,
-  "records": 68777,
-  "numeric": 35365,
-  "missing_values": 33412,
+  "partial": 221,
+  "missing": 109,
+  "records": 69065,
+  "numeric": 35741,
+  "missing_values": 33324,
+  "conflicts": 0,
+  "positive": 25828,
+  "negative": 7272,
+  "zero": 2641,
   "recent_incomplete": [
     "2026-12-26",
     "2026-12-27",
@@ -18,6 +22,10 @@
   ],
   "days": {
     "2025-12-26": {
+      "conflicts": 0,
+      "positive": 116,
+      "zero": 1,
+      "missing_values": 111,
       "status": "partial",
       "rows": 240,
       "numeric": 129,
@@ -27,6 +35,10 @@
       "duplicates": 0
     },
     "2025-12-27": {
+      "conflicts": 0,
+      "positive": 106,
+      "zero": 1,
+      "missing_values": 133,
       "status": "partial",
       "rows": 240,
       "numeric": 107,
@@ -36,6 +48,10 @@
       "duplicates": 0
     },
     "2025-12-28": {
+      "conflicts": 0,
+      "positive": 105,
+      "zero": 8,
+      "missing_values": 127,
       "status": "partial",
       "rows": 240,
       "numeric": 113,
@@ -45,6 +61,10 @@
       "duplicates": 0
     },
     "2025-12-29": {
+      "conflicts": 0,
+      "positive": 112,
+      "zero": 1,
+      "missing_values": 127,
       "status": "partial",
       "rows": 240,
       "numeric": 113,
@@ -54,6 +74,10 @@
       "duplicates": 0
     },
     "2025-12-30": {
+      "conflicts": 0,
+      "positive": 108,
+      "zero": 1,
+      "missing_values": 131,
       "status": "partial",
       "rows": 240,
       "numeric": 109,
@@ -63,6 +87,10 @@
       "duplicates": 0
     },
     "2025-12-31": {
+      "conflicts": 0,
+      "positive": 85,
+      "zero": 4,
+      "missing_values": 151,
       "status": "partial",
       "rows": 240,
       "numeric": 89,
@@ -72,6 +100,10 @@
       "duplicates": 0
     },
     "2026-01-01": {
+      "conflicts": 0,
+      "positive": 94,
+      "zero": 1,
+      "missing_values": 145,
       "status": "partial",
       "rows": 240,
       "numeric": 95,
@@ -81,6 +113,10 @@
       "duplicates": 0
     },
     "2026-01-02": {
+      "conflicts": 0,
+      "positive": 85,
+      "zero": 1,
+      "missing_values": 154,
       "status": "partial",
       "rows": 240,
       "numeric": 86,
@@ -90,6 +126,10 @@
       "duplicates": 0
     },
     "2026-01-03": {
+      "conflicts": 0,
+      "positive": 92,
+      "zero": 1,
+      "missing_values": 147,
       "status": "partial",
       "rows": 240,
       "numeric": 93,
@@ -99,6 +139,10 @@
       "duplicates": 0
     },
     "2026-01-04": {
+      "conflicts": 0,
+      "positive": 115,
+      "zero": 1,
+      "missing_values": 124,
       "status": "partial",
       "rows": 240,
       "numeric": 116,
@@ -108,6 +152,10 @@
       "duplicates": 0
     },
     "2026-01-05": {
+      "conflicts": 0,
+      "positive": 77,
+      "zero": 36,
+      "missing_values": 127,
       "status": "partial",
       "rows": 240,
       "numeric": 113,
@@ -117,6 +165,10 @@
       "duplicates": 0
     },
     "2026-01-06": {
+      "conflicts": 0,
+      "positive": 73,
+      "zero": 27,
+      "missing_values": 140,
       "status": "partial",
       "rows": 240,
       "numeric": 100,
@@ -126,6 +178,10 @@
       "duplicates": 0
     },
     "2026-01-07": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -135,6 +191,10 @@
       "duplicates": 0
     },
     "2026-01-08": {
+      "conflicts": 0,
+      "positive": 85,
+      "zero": 35,
+      "missing_values": 120,
       "status": "partial",
       "rows": 240,
       "numeric": 120,
@@ -144,6 +204,10 @@
       "duplicates": 0
     },
     "2026-01-09": {
+      "conflicts": 0,
+      "positive": 60,
+      "zero": 27,
+      "missing_values": 153,
       "status": "partial",
       "rows": 240,
       "numeric": 87,
@@ -153,6 +217,10 @@
       "duplicates": 0
     },
     "2026-01-10": {
+      "conflicts": 0,
+      "positive": 117,
+      "zero": 2,
+      "missing_values": 121,
       "status": "partial",
       "rows": 240,
       "numeric": 119,
@@ -162,6 +230,10 @@
       "duplicates": 0
     },
     "2026-01-11": {
+      "conflicts": 0,
+      "positive": 87,
+      "zero": 2,
+      "missing_values": 151,
       "status": "partial",
       "rows": 240,
       "numeric": 89,
@@ -171,6 +243,10 @@
       "duplicates": 0
     },
     "2026-01-12": {
+      "conflicts": 0,
+      "positive": 76,
+      "zero": 7,
+      "missing_values": 157,
       "status": "partial",
       "rows": 240,
       "numeric": 83,
@@ -180,6 +256,10 @@
       "duplicates": 0
     },
     "2026-01-13": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -189,6 +269,10 @@
       "duplicates": 0
     },
     "2026-01-14": {
+      "conflicts": 0,
+      "positive": 94,
+      "zero": 2,
+      "missing_values": 144,
       "status": "partial",
       "rows": 240,
       "numeric": 96,
@@ -198,6 +282,10 @@
       "duplicates": 0
     },
     "2026-01-15": {
+      "conflicts": 0,
+      "positive": 76,
+      "zero": 37,
+      "missing_values": 127,
       "status": "partial",
       "rows": 240,
       "numeric": 113,
@@ -207,6 +295,10 @@
       "duplicates": 0
     },
     "2026-01-16": {
+      "conflicts": 0,
+      "positive": 69,
+      "zero": 32,
+      "missing_values": 139,
       "status": "partial",
       "rows": 240,
       "numeric": 101,
@@ -216,6 +308,10 @@
       "duplicates": 0
     },
     "2026-01-17": {
+      "conflicts": 0,
+      "positive": 88,
+      "zero": 6,
+      "missing_values": 146,
       "status": "partial",
       "rows": 240,
       "numeric": 94,
@@ -225,6 +321,10 @@
       "duplicates": 0
     },
     "2026-01-18": {
+      "conflicts": 0,
+      "positive": 91,
+      "zero": 2,
+      "missing_values": 147,
       "status": "partial",
       "rows": 240,
       "numeric": 93,
@@ -234,6 +334,10 @@
       "duplicates": 0
     },
     "2026-01-19": {
+      "conflicts": 0,
+      "positive": 73,
+      "zero": 31,
+      "missing_values": 136,
       "status": "partial",
       "rows": 240,
       "numeric": 104,
@@ -243,6 +347,10 @@
       "duplicates": 0
     },
     "2026-01-20": {
+      "conflicts": 0,
+      "positive": 107,
+      "zero": 2,
+      "missing_values": 131,
       "status": "partial",
       "rows": 240,
       "numeric": 109,
@@ -252,6 +360,10 @@
       "duplicates": 0
     },
     "2026-01-21": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -261,6 +373,10 @@
       "duplicates": 0
     },
     "2026-01-22": {
+      "conflicts": 0,
+      "positive": 68,
+      "zero": 22,
+      "missing_values": 145,
       "status": "partial",
       "rows": 235,
       "numeric": 90,
@@ -270,6 +386,10 @@
       "duplicates": 0
     },
     "2026-01-23": {
+      "conflicts": 0,
+      "positive": 66,
+      "zero": 37,
+      "missing_values": 132,
       "status": "partial",
       "rows": 235,
       "numeric": 103,
@@ -279,6 +399,10 @@
       "duplicates": 0
     },
     "2026-01-24": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -288,6 +412,10 @@
       "duplicates": 0
     },
     "2026-01-25": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -297,6 +425,10 @@
       "duplicates": 0
     },
     "2026-01-26": {
+      "conflicts": 0,
+      "positive": 91,
+      "zero": 8,
+      "missing_values": 136,
       "status": "partial",
       "rows": 235,
       "numeric": 99,
@@ -306,6 +438,10 @@
       "duplicates": 0
     },
     "2026-01-27": {
+      "conflicts": 0,
+      "positive": 75,
+      "zero": 18,
+      "missing_values": 142,
       "status": "partial",
       "rows": 235,
       "numeric": 93,
@@ -315,6 +451,10 @@
       "duplicates": 0
     },
     "2026-01-28": {
+      "conflicts": 0,
+      "positive": 77,
+      "zero": 27,
+      "missing_values": 131,
       "status": "partial",
       "rows": 235,
       "numeric": 104,
@@ -324,6 +464,10 @@
       "duplicates": 0
     },
     "2026-01-29": {
+      "conflicts": 0,
+      "positive": 59,
+      "zero": 39,
+      "missing_values": 137,
       "status": "partial",
       "rows": 235,
       "numeric": 98,
@@ -333,6 +477,10 @@
       "duplicates": 0
     },
     "2026-01-30": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -342,6 +490,10 @@
       "duplicates": 0
     },
     "2026-01-31": {
+      "conflicts": 0,
+      "positive": 78,
+      "zero": 3,
+      "missing_values": 154,
       "status": "partial",
       "rows": 235,
       "numeric": 81,
@@ -351,6 +503,10 @@
       "duplicates": 0
     },
     "2026-02-01": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -360,6 +516,10 @@
       "duplicates": 0
     },
     "2026-02-02": {
+      "conflicts": 0,
+      "positive": 83,
+      "zero": 22,
+      "missing_values": 125,
       "status": "partial",
       "rows": 230,
       "numeric": 105,
@@ -369,6 +529,10 @@
       "duplicates": 0
     },
     "2026-02-03": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -378,6 +542,10 @@
       "duplicates": 0
     },
     "2026-02-04": {
+      "conflicts": 0,
+      "positive": 80,
+      "zero": 8,
+      "missing_values": 142,
       "status": "partial",
       "rows": 230,
       "numeric": 88,
@@ -387,6 +555,10 @@
       "duplicates": 0
     },
     "2026-02-05": {
+      "conflicts": 0,
+      "positive": 67,
+      "zero": 27,
+      "missing_values": 136,
       "status": "partial",
       "rows": 230,
       "numeric": 94,
@@ -396,6 +568,10 @@
       "duplicates": 0
     },
     "2026-02-06": {
+      "conflicts": 0,
+      "positive": 60,
+      "zero": 33,
+      "missing_values": 137,
       "status": "partial",
       "rows": 230,
       "numeric": 93,
@@ -405,6 +581,10 @@
       "duplicates": 0
     },
     "2026-02-07": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -414,6 +594,10 @@
       "duplicates": 0
     },
     "2026-02-08": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -423,6 +607,10 @@
       "duplicates": 0
     },
     "2026-02-09": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -432,6 +620,10 @@
       "duplicates": 0
     },
     "2026-02-10": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -441,6 +633,10 @@
       "duplicates": 0
     },
     "2026-02-11": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -450,6 +646,10 @@
       "duplicates": 0
     },
     "2026-02-12": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -459,6 +659,10 @@
       "duplicates": 0
     },
     "2026-02-13": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -468,6 +672,10 @@
       "duplicates": 0
     },
     "2026-02-14": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -477,6 +685,10 @@
       "duplicates": 0
     },
     "2026-02-15": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -486,6 +698,10 @@
       "duplicates": 0
     },
     "2026-02-16": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -495,6 +711,10 @@
       "duplicates": 0
     },
     "2026-02-17": {
+      "conflicts": 0,
+      "positive": 69,
+      "zero": 23,
+      "missing_values": 138,
       "status": "partial",
       "rows": 230,
       "numeric": 92,
@@ -504,6 +724,10 @@
       "duplicates": 0
     },
     "2026-02-18": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -513,6 +737,10 @@
       "duplicates": 0
     },
     "2026-02-19": {
+      "conflicts": 0,
+      "positive": 62,
+      "zero": 42,
+      "missing_values": 126,
       "status": "partial",
       "rows": 230,
       "numeric": 104,
@@ -522,6 +750,10 @@
       "duplicates": 0
     },
     "2026-02-20": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -531,6 +763,10 @@
       "duplicates": 0
     },
     "2026-02-21": {
+      "conflicts": 0,
+      "positive": 85,
+      "zero": 2,
+      "missing_values": 143,
       "status": "partial",
       "rows": 230,
       "numeric": 87,
@@ -540,6 +776,10 @@
       "duplicates": 0
     },
     "2026-02-22": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -549,6 +789,10 @@
       "duplicates": 0
     },
     "2026-02-23": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -558,6 +802,10 @@
       "duplicates": 0
     },
     "2026-02-24": {
+      "conflicts": 0,
+      "positive": 88,
+      "zero": 9,
+      "missing_values": 133,
       "status": "partial",
       "rows": 230,
       "numeric": 97,
@@ -567,6 +815,10 @@
       "duplicates": 0
     },
     "2026-02-25": {
+      "conflicts": 0,
+      "positive": 82,
+      "zero": 16,
+      "missing_values": 132,
       "status": "partial",
       "rows": 230,
       "numeric": 98,
@@ -576,6 +828,10 @@
       "duplicates": 0
     },
     "2026-02-26": {
+      "conflicts": 0,
+      "positive": 92,
+      "zero": 18,
+      "missing_values": 120,
       "status": "partial",
       "rows": 230,
       "numeric": 110,
@@ -585,6 +841,10 @@
       "duplicates": 0
     },
     "2026-02-27": {
+      "conflicts": 0,
+      "positive": 84,
+      "zero": 6,
+      "missing_values": 140,
       "status": "partial",
       "rows": 230,
       "numeric": 90,
@@ -594,6 +854,10 @@
       "duplicates": 0
     },
     "2026-02-28": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -603,6 +867,10 @@
       "duplicates": 0
     },
     "2026-03-01": {
+      "conflicts": 0,
+      "positive": 89,
+      "zero": 4,
+      "missing_values": 137,
       "status": "partial",
       "rows": 230,
       "numeric": 93,
@@ -612,6 +880,10 @@
       "duplicates": 0
     },
     "2026-03-02": {
+      "conflicts": 0,
+      "positive": 84,
+      "zero": 23,
+      "missing_values": 123,
       "status": "partial",
       "rows": 230,
       "numeric": 107,
@@ -621,6 +893,10 @@
       "duplicates": 0
     },
     "2026-03-03": {
+      "conflicts": 0,
+      "positive": 84,
+      "zero": 3,
+      "missing_values": 143,
       "status": "partial",
       "rows": 230,
       "numeric": 87,
@@ -630,6 +906,10 @@
       "duplicates": 0
     },
     "2026-03-04": {
+      "conflicts": 0,
+      "positive": 91,
+      "zero": 2,
+      "missing_values": 137,
       "status": "partial",
       "rows": 230,
       "numeric": 93,
@@ -639,6 +919,10 @@
       "duplicates": 0
     },
     "2026-03-05": {
+      "conflicts": 0,
+      "positive": 63,
+      "zero": 56,
+      "missing_values": 111,
       "status": "partial",
       "rows": 230,
       "numeric": 119,
@@ -648,6 +932,10 @@
       "duplicates": 0
     },
     "2026-03-06": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -657,6 +945,10 @@
       "duplicates": 0
     },
     "2026-03-07": {
+      "conflicts": 0,
+      "positive": 94,
+      "zero": 1,
+      "missing_values": 135,
       "status": "partial",
       "rows": 230,
       "numeric": 95,
@@ -666,6 +958,10 @@
       "duplicates": 0
     },
     "2026-03-08": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -675,6 +971,10 @@
       "duplicates": 0
     },
     "2026-03-09": {
+      "conflicts": 0,
+      "positive": 83,
+      "zero": 11,
+      "missing_values": 136,
       "status": "partial",
       "rows": 230,
       "numeric": 94,
@@ -684,6 +984,10 @@
       "duplicates": 0
     },
     "2026-03-10": {
+      "conflicts": 0,
+      "positive": 82,
+      "zero": 1,
+      "missing_values": 147,
       "status": "partial",
       "rows": 230,
       "numeric": 83,
@@ -693,6 +997,10 @@
       "duplicates": 0
     },
     "2026-03-11": {
+      "conflicts": 0,
+      "positive": 78,
+      "zero": 18,
+      "missing_values": 134,
       "status": "partial",
       "rows": 230,
       "numeric": 96,
@@ -702,6 +1010,10 @@
       "duplicates": 0
     },
     "2026-03-12": {
+      "conflicts": 0,
+      "positive": 69,
+      "zero": 27,
+      "missing_values": 134,
       "status": "partial",
       "rows": 230,
       "numeric": 96,
@@ -711,6 +1023,10 @@
       "duplicates": 0
     },
     "2026-03-13": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -720,6 +1036,10 @@
       "duplicates": 0
     },
     "2026-03-14": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -729,6 +1049,10 @@
       "duplicates": 0
     },
     "2026-03-15": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -738,6 +1062,10 @@
       "duplicates": 0
     },
     "2026-03-16": {
+      "conflicts": 0,
+      "positive": 86,
+      "zero": 25,
+      "missing_values": 119,
       "status": "partial",
       "rows": 230,
       "numeric": 111,
@@ -747,6 +1075,10 @@
       "duplicates": 0
     },
     "2026-03-17": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -756,6 +1088,10 @@
       "duplicates": 0
     },
     "2026-03-18": {
+      "conflicts": 0,
+      "positive": 84,
+      "zero": 17,
+      "missing_values": 129,
       "status": "partial",
       "rows": 230,
       "numeric": 101,
@@ -765,6 +1101,10 @@
       "duplicates": 0
     },
     "2026-03-19": {
+      "conflicts": 0,
+      "positive": 76,
+      "zero": 15,
+      "missing_values": 139,
       "status": "partial",
       "rows": 230,
       "numeric": 91,
@@ -774,6 +1114,10 @@
       "duplicates": 0
     },
     "2026-03-20": {
+      "conflicts": 0,
+      "positive": 91,
+      "zero": 2,
+      "missing_values": 137,
       "status": "partial",
       "rows": 230,
       "numeric": 93,
@@ -783,6 +1127,10 @@
       "duplicates": 0
     },
     "2026-03-21": {
+      "conflicts": 0,
+      "positive": 84,
+      "zero": 6,
+      "missing_values": 140,
       "status": "partial",
       "rows": 230,
       "numeric": 90,
@@ -792,6 +1140,10 @@
       "duplicates": 0
     },
     "2026-03-22": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -801,6 +1153,10 @@
       "duplicates": 0
     },
     "2026-03-23": {
+      "conflicts": 0,
+      "positive": 68,
+      "zero": 28,
+      "missing_values": 134,
       "status": "partial",
       "rows": 230,
       "numeric": 96,
@@ -810,6 +1166,10 @@
       "duplicates": 0
     },
     "2026-03-24": {
+      "conflicts": 0,
+      "positive": 77,
+      "zero": 7,
+      "missing_values": 146,
       "status": "partial",
       "rows": 230,
       "numeric": 84,
@@ -819,6 +1179,10 @@
       "duplicates": 0
     },
     "2026-03-25": {
+      "conflicts": 0,
+      "positive": 73,
+      "zero": 17,
+      "missing_values": 140,
       "status": "partial",
       "rows": 230,
       "numeric": 90,
@@ -828,6 +1192,10 @@
       "duplicates": 0
     },
     "2026-03-26": {
+      "conflicts": 0,
+      "positive": 100,
+      "zero": 3,
+      "missing_values": 127,
       "status": "partial",
       "rows": 230,
       "numeric": 103,
@@ -837,6 +1205,10 @@
       "duplicates": 0
     },
     "2026-03-27": {
+      "conflicts": 0,
+      "positive": 94,
+      "zero": 11,
+      "missing_values": 125,
       "status": "partial",
       "rows": 230,
       "numeric": 105,
@@ -846,6 +1218,10 @@
       "duplicates": 0
     },
     "2026-03-28": {
+      "conflicts": 0,
+      "positive": 95,
+      "zero": 1,
+      "missing_values": 134,
       "status": "partial",
       "rows": 230,
       "numeric": 96,
@@ -855,6 +1231,10 @@
       "duplicates": 0
     },
     "2026-03-29": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -864,6 +1244,10 @@
       "duplicates": 0
     },
     "2026-03-30": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -873,6 +1257,10 @@
       "duplicates": 0
     },
     "2026-03-31": {
+      "conflicts": 0,
+      "positive": 79,
+      "zero": 6,
+      "missing_values": 145,
       "status": "partial",
       "rows": 230,
       "numeric": 85,
@@ -882,6 +1270,10 @@
       "duplicates": 0
     },
     "2026-04-01": {
+      "conflicts": 0,
+      "positive": 77,
+      "zero": 10,
+      "missing_values": 143,
       "status": "partial",
       "rows": 230,
       "numeric": 87,
@@ -891,6 +1283,10 @@
       "duplicates": 0
     },
     "2026-04-02": {
+      "conflicts": 0,
+      "positive": 82,
+      "zero": 16,
+      "missing_values": 132,
       "status": "partial",
       "rows": 230,
       "numeric": 98,
@@ -900,6 +1296,10 @@
       "duplicates": 0
     },
     "2026-04-03": {
+      "conflicts": 0,
+      "positive": 78,
+      "zero": 14,
+      "missing_values": 138,
       "status": "partial",
       "rows": 230,
       "numeric": 92,
@@ -909,6 +1309,10 @@
       "duplicates": 0
     },
     "2026-04-04": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -918,6 +1322,10 @@
       "duplicates": 0
     },
     "2026-04-05": {
+      "conflicts": 0,
+      "positive": 79,
+      "zero": 2,
+      "missing_values": 149,
       "status": "partial",
       "rows": 230,
       "numeric": 81,
@@ -927,6 +1335,10 @@
       "duplicates": 0
     },
     "2026-04-06": {
+      "conflicts": 0,
+      "positive": 73,
+      "zero": 22,
+      "missing_values": 135,
       "status": "partial",
       "rows": 230,
       "numeric": 95,
@@ -936,6 +1348,10 @@
       "duplicates": 0
     },
     "2026-04-07": {
+      "conflicts": 0,
+      "positive": 75,
+      "zero": 20,
+      "missing_values": 135,
       "status": "partial",
       "rows": 230,
       "numeric": 95,
@@ -945,6 +1361,10 @@
       "duplicates": 0
     },
     "2026-04-08": {
+      "conflicts": 0,
+      "positive": 77,
+      "zero": 17,
+      "missing_values": 136,
       "status": "partial",
       "rows": 230,
       "numeric": 94,
@@ -954,6 +1374,10 @@
       "duplicates": 0
     },
     "2026-04-09": {
+      "conflicts": 0,
+      "positive": 72,
+      "zero": 19,
+      "missing_values": 139,
       "status": "partial",
       "rows": 230,
       "numeric": 91,
@@ -963,6 +1387,10 @@
       "duplicates": 0
     },
     "2026-04-10": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -972,6 +1400,10 @@
       "duplicates": 0
     },
     "2026-04-11": {
+      "conflicts": 0,
+      "positive": 89,
+      "zero": 5,
+      "missing_values": 136,
       "status": "partial",
       "rows": 230,
       "numeric": 94,
@@ -981,6 +1413,10 @@
       "duplicates": 0
     },
     "2026-04-12": {
+      "conflicts": 0,
+      "positive": 99,
+      "zero": 1,
+      "missing_values": 130,
       "status": "partial",
       "rows": 230,
       "numeric": 100,
@@ -990,6 +1426,10 @@
       "duplicates": 0
     },
     "2026-04-13": {
+      "conflicts": 0,
+      "positive": 66,
+      "zero": 37,
+      "missing_values": 127,
       "status": "partial",
       "rows": 230,
       "numeric": 103,
@@ -999,6 +1439,10 @@
       "duplicates": 0
     },
     "2026-04-14": {
+      "conflicts": 0,
+      "positive": 93,
+      "zero": 4,
+      "missing_values": 133,
       "status": "partial",
       "rows": 230,
       "numeric": 97,
@@ -1008,6 +1452,10 @@
       "duplicates": 0
     },
     "2026-04-15": {
+      "conflicts": 0,
+      "positive": 67,
+      "zero": 16,
+      "missing_values": 147,
       "status": "partial",
       "rows": 230,
       "numeric": 83,
@@ -1017,6 +1465,10 @@
       "duplicates": 0
     },
     "2026-04-16": {
+      "conflicts": 0,
+      "positive": 71,
+      "zero": 26,
+      "missing_values": 133,
       "status": "partial",
       "rows": 230,
       "numeric": 97,
@@ -1026,6 +1478,10 @@
       "duplicates": 0
     },
     "2026-04-17": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1035,6 +1491,10 @@
       "duplicates": 0
     },
     "2026-04-18": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1044,6 +1504,10 @@
       "duplicates": 0
     },
     "2026-04-19": {
+      "conflicts": 0,
+      "positive": 79,
+      "zero": 2,
+      "missing_values": 149,
       "status": "partial",
       "rows": 230,
       "numeric": 81,
@@ -1053,6 +1517,10 @@
       "duplicates": 0
     },
     "2026-04-20": {
+      "conflicts": 0,
+      "positive": 96,
+      "zero": 3,
+      "missing_values": 131,
       "status": "partial",
       "rows": 230,
       "numeric": 99,
@@ -1062,6 +1530,10 @@
       "duplicates": 0
     },
     "2026-04-21": {
+      "conflicts": 0,
+      "positive": 78,
+      "zero": 30,
+      "missing_values": 122,
       "status": "partial",
       "rows": 230,
       "numeric": 108,
@@ -1071,6 +1543,10 @@
       "duplicates": 0
     },
     "2026-04-22": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1080,6 +1556,10 @@
       "duplicates": 0
     },
     "2026-04-23": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1089,6 +1569,10 @@
       "duplicates": 0
     },
     "2026-04-24": {
+      "conflicts": 0,
+      "positive": 137,
+      "zero": 1,
+      "missing_values": 124,
       "status": "partial",
       "rows": 262,
       "numeric": 138,
@@ -1098,6 +1582,10 @@
       "duplicates": 0
     },
     "2026-04-25": {
+      "conflicts": 0,
+      "positive": 123,
+      "zero": 5,
+      "missing_values": 134,
       "status": "partial",
       "rows": 262,
       "numeric": 128,
@@ -1107,6 +1595,10 @@
       "duplicates": 0
     },
     "2026-04-26": {
+      "conflicts": 0,
+      "positive": 102,
+      "zero": 2,
+      "missing_values": 158,
       "status": "partial",
       "rows": 262,
       "numeric": 104,
@@ -1116,6 +1608,10 @@
       "duplicates": 0
     },
     "2026-04-27": {
+      "conflicts": 0,
+      "positive": 99,
+      "zero": 6,
+      "missing_values": 157,
       "status": "partial",
       "rows": 262,
       "numeric": 105,
@@ -1125,6 +1621,10 @@
       "duplicates": 0
     },
     "2026-04-28": {
+      "conflicts": 0,
+      "positive": 85,
+      "zero": 8,
+      "missing_values": 169,
       "status": "partial",
       "rows": 262,
       "numeric": 93,
@@ -1134,6 +1634,10 @@
       "duplicates": 0
     },
     "2026-04-29": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1143,6 +1647,10 @@
       "duplicates": 0
     },
     "2026-04-30": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1152,6 +1660,10 @@
       "duplicates": 0
     },
     "2026-05-01": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1161,6 +1673,10 @@
       "duplicates": 0
     },
     "2026-05-02": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1170,6 +1686,10 @@
       "duplicates": 0
     },
     "2026-05-03": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1179,6 +1699,10 @@
       "duplicates": 0
     },
     "2026-05-04": {
+      "conflicts": 0,
+      "positive": 105,
+      "zero": 3,
+      "missing_values": 154,
       "status": "partial",
       "rows": 262,
       "numeric": 108,
@@ -1188,6 +1712,10 @@
       "duplicates": 0
     },
     "2026-05-05": {
+      "conflicts": 0,
+      "positive": 108,
+      "zero": 3,
+      "missing_values": 151,
       "status": "partial",
       "rows": 262,
       "numeric": 111,
@@ -1197,6 +1725,10 @@
       "duplicates": 0
     },
     "2026-05-06": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1206,6 +1738,10 @@
       "duplicates": 0
     },
     "2026-05-07": {
+      "conflicts": 0,
+      "positive": 96,
+      "zero": 10,
+      "missing_values": 156,
       "status": "partial",
       "rows": 262,
       "numeric": 106,
@@ -1215,6 +1751,10 @@
       "duplicates": 0
     },
     "2026-05-08": {
+      "conflicts": 0,
+      "positive": 92,
+      "zero": 10,
+      "missing_values": 160,
       "status": "partial",
       "rows": 262,
       "numeric": 102,
@@ -1224,6 +1764,10 @@
       "duplicates": 0
     },
     "2026-05-09": {
+      "conflicts": 0,
+      "positive": 112,
+      "zero": 4,
+      "missing_values": 146,
       "status": "partial",
       "rows": 262,
       "numeric": 116,
@@ -1233,6 +1777,10 @@
       "duplicates": 0
     },
     "2026-05-10": {
+      "conflicts": 0,
+      "positive": 112,
+      "zero": 2,
+      "missing_values": 148,
       "status": "partial",
       "rows": 262,
       "numeric": 114,
@@ -1242,6 +1790,10 @@
       "duplicates": 0
     },
     "2026-05-11": {
+      "conflicts": 0,
+      "positive": 93,
+      "zero": 25,
+      "missing_values": 122,
       "status": "partial",
       "rows": 240,
       "numeric": 118,
@@ -1251,6 +1803,10 @@
       "duplicates": 0
     },
     "2026-05-12": {
+      "conflicts": 0,
+      "positive": 81,
+      "zero": 17,
+      "missing_values": 142,
       "status": "partial",
       "rows": 240,
       "numeric": 98,
@@ -1260,6 +1816,10 @@
       "duplicates": 0
     },
     "2026-05-13": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1269,6 +1829,10 @@
       "duplicates": 0
     },
     "2026-05-14": {
+      "conflicts": 0,
+      "positive": 86,
+      "zero": 2,
+      "missing_values": 152,
       "status": "partial",
       "rows": 240,
       "numeric": 88,
@@ -1278,6 +1842,10 @@
       "duplicates": 0
     },
     "2026-05-15": {
+      "conflicts": 0,
+      "positive": 98,
+      "zero": 4,
+      "missing_values": 138,
       "status": "partial",
       "rows": 240,
       "numeric": 102,
@@ -1287,6 +1855,10 @@
       "duplicates": 0
     },
     "2026-05-16": {
+      "conflicts": 0,
+      "positive": 101,
+      "zero": 1,
+      "missing_values": 138,
       "status": "partial",
       "rows": 240,
       "numeric": 102,
@@ -1296,6 +1868,10 @@
       "duplicates": 0
     },
     "2026-05-17": {
+      "conflicts": 0,
+      "positive": 98,
+      "zero": 2,
+      "missing_values": 140,
       "status": "partial",
       "rows": 240,
       "numeric": 100,
@@ -1305,6 +1881,10 @@
       "duplicates": 0
     },
     "2026-05-18": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1314,6 +1894,10 @@
       "duplicates": 0
     },
     "2026-05-19": {
+      "conflicts": 0,
+      "positive": 88,
+      "zero": 4,
+      "missing_values": 148,
       "status": "partial",
       "rows": 240,
       "numeric": 92,
@@ -1323,6 +1907,10 @@
       "duplicates": 0
     },
     "2026-05-20": {
+      "conflicts": 0,
+      "positive": 93,
+      "zero": 2,
+      "missing_values": 145,
       "status": "partial",
       "rows": 240,
       "numeric": 95,
@@ -1332,6 +1920,10 @@
       "duplicates": 0
     },
     "2026-05-21": {
+      "conflicts": 0,
+      "positive": 88,
+      "zero": 7,
+      "missing_values": 145,
       "status": "partial",
       "rows": 240,
       "numeric": 95,
@@ -1341,6 +1933,10 @@
       "duplicates": 0
     },
     "2026-05-22": {
+      "conflicts": 0,
+      "positive": 83,
+      "zero": 15,
+      "missing_values": 142,
       "status": "partial",
       "rows": 240,
       "numeric": 98,
@@ -1350,6 +1946,10 @@
       "duplicates": 0
     },
     "2026-05-23": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1359,6 +1959,10 @@
       "duplicates": 0
     },
     "2026-05-24": {
+      "conflicts": 0,
+      "positive": 117,
+      "zero": 3,
+      "missing_values": 120,
       "status": "partial",
       "rows": 240,
       "numeric": 120,
@@ -1368,6 +1972,10 @@
       "duplicates": 0
     },
     "2026-05-25": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1377,6 +1985,10 @@
       "duplicates": 0
     },
     "2026-05-26": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1386,6 +1998,10 @@
       "duplicates": 0
     },
     "2026-05-27": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1395,6 +2011,10 @@
       "duplicates": 0
     },
     "2026-05-28": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1404,6 +2024,10 @@
       "duplicates": 0
     },
     "2026-05-29": {
+      "conflicts": 0,
+      "positive": 92,
+      "zero": 6,
+      "missing_values": 142,
       "status": "partial",
       "rows": 240,
       "numeric": 98,
@@ -1413,6 +2037,10 @@
       "duplicates": 0
     },
     "2026-05-30": {
+      "conflicts": 0,
+      "positive": 107,
+      "zero": 1,
+      "missing_values": 132,
       "status": "partial",
       "rows": 240,
       "numeric": 108,
@@ -1422,6 +2050,10 @@
       "duplicates": 0
     },
     "2026-05-31": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1431,6 +2063,10 @@
       "duplicates": 0
     },
     "2026-06-01": {
+      "conflicts": 0,
+      "positive": 103,
+      "zero": 6,
+      "missing_values": 131,
       "status": "partial",
       "rows": 240,
       "numeric": 109,
@@ -1440,6 +2076,10 @@
       "duplicates": 0
     },
     "2026-06-02": {
+      "conflicts": 0,
+      "positive": 88,
+      "zero": 4,
+      "missing_values": 148,
       "status": "partial",
       "rows": 240,
       "numeric": 92,
@@ -1449,6 +2089,10 @@
       "duplicates": 0
     },
     "2026-06-03": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1458,6 +2102,10 @@
       "duplicates": 0
     },
     "2026-06-04": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1467,6 +2115,10 @@
       "duplicates": 0
     },
     "2026-06-05": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1476,6 +2128,10 @@
       "duplicates": 0
     },
     "2026-06-06": {
+      "conflicts": 0,
+      "positive": 100,
+      "zero": 3,
+      "missing_values": 137,
       "status": "partial",
       "rows": 240,
       "numeric": 103,
@@ -1485,6 +2141,10 @@
       "duplicates": 0
     },
     "2026-06-07": {
+      "conflicts": 0,
+      "positive": 120,
+      "zero": 1,
+      "missing_values": 119,
       "status": "partial",
       "rows": 240,
       "numeric": 121,
@@ -1494,6 +2154,10 @@
       "duplicates": 0
     },
     "2026-06-08": {
+      "conflicts": 0,
+      "positive": 129,
+      "zero": 36,
+      "missing_values": 107,
       "status": "partial",
       "rows": 272,
       "numeric": 165,
@@ -1503,6 +2167,10 @@
       "duplicates": 0
     },
     "2026-06-09": {
+      "conflicts": 0,
+      "positive": 90,
+      "zero": 9,
+      "missing_values": 173,
       "status": "partial",
       "rows": 272,
       "numeric": 99,
@@ -1512,6 +2180,10 @@
       "duplicates": 0
     },
     "2026-06-10": {
+      "conflicts": 0,
+      "positive": 95,
+      "zero": 2,
+      "missing_values": 175,
       "status": "partial",
       "rows": 272,
       "numeric": 97,
@@ -1521,6 +2193,10 @@
       "duplicates": 0
     },
     "2026-06-11": {
+      "conflicts": 0,
+      "positive": 97,
+      "zero": 10,
+      "missing_values": 165,
       "status": "partial",
       "rows": 272,
       "numeric": 107,
@@ -1530,6 +2206,10 @@
       "duplicates": 0
     },
     "2026-06-12": {
+      "conflicts": 0,
+      "positive": 88,
+      "zero": 11,
+      "missing_values": 173,
       "status": "partial",
       "rows": 272,
       "numeric": 99,
@@ -1539,6 +2219,10 @@
       "duplicates": 0
     },
     "2026-06-13": {
+      "conflicts": 0,
+      "positive": 118,
+      "zero": 1,
+      "missing_values": 153,
       "status": "partial",
       "rows": 272,
       "numeric": 119,
@@ -1548,6 +2232,10 @@
       "duplicates": 0
     },
     "2026-06-14": {
+      "conflicts": 0,
+      "positive": 123,
+      "zero": 2,
+      "missing_values": 147,
       "status": "partial",
       "rows": 272,
       "numeric": 125,
@@ -1557,6 +2245,10 @@
       "duplicates": 0
     },
     "2026-06-15": {
+      "conflicts": 0,
+      "positive": 93,
+      "zero": 9,
+      "missing_values": 170,
       "status": "partial",
       "rows": 272,
       "numeric": 102,
@@ -1566,6 +2258,10 @@
       "duplicates": 0
     },
     "2026-06-16": {
+      "conflicts": 0,
+      "positive": 93,
+      "zero": 18,
+      "missing_values": 161,
       "status": "partial",
       "rows": 272,
       "numeric": 111,
@@ -1575,6 +2271,10 @@
       "duplicates": 0
     },
     "2026-06-17": {
+      "conflicts": 0,
+      "positive": 89,
+      "zero": 5,
+      "missing_values": 178,
       "status": "partial",
       "rows": 272,
       "numeric": 94,
@@ -1584,6 +2284,10 @@
       "duplicates": 0
     },
     "2026-06-18": {
+      "conflicts": 0,
+      "positive": 83,
+      "zero": 21,
+      "missing_values": 168,
       "status": "partial",
       "rows": 272,
       "numeric": 104,
@@ -1593,6 +2297,10 @@
       "duplicates": 0
     },
     "2026-06-19": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1602,6 +2310,10 @@
       "duplicates": 0
     },
     "2026-06-20": {
+      "conflicts": 0,
+      "positive": 104,
+      "zero": 2,
+      "missing_values": 166,
       "status": "partial",
       "rows": 272,
       "numeric": 106,
@@ -1611,6 +2323,10 @@
       "duplicates": 0
     },
     "2026-06-21": {
+      "conflicts": 0,
+      "positive": 105,
+      "zero": 2,
+      "missing_values": 165,
       "status": "partial",
       "rows": 272,
       "numeric": 107,
@@ -1620,6 +2336,10 @@
       "duplicates": 0
     },
     "2026-06-22": {
+      "conflicts": 0,
+      "positive": 104,
+      "zero": 13,
+      "missing_values": 155,
       "status": "partial",
       "rows": 272,
       "numeric": 117,
@@ -1629,6 +2349,10 @@
       "duplicates": 0
     },
     "2026-06-23": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1638,6 +2362,10 @@
       "duplicates": 0
     },
     "2026-06-24": {
+      "conflicts": 0,
+      "positive": 105,
+      "zero": 1,
+      "missing_values": 166,
       "status": "partial",
       "rows": 272,
       "numeric": 106,
@@ -1647,6 +2375,10 @@
       "duplicates": 0
     },
     "2026-06-25": {
+      "conflicts": 0,
+      "positive": 100,
+      "zero": 5,
+      "missing_values": 167,
       "status": "partial",
       "rows": 272,
       "numeric": 105,
@@ -1656,6 +2388,10 @@
       "duplicates": 0
     },
     "2026-06-26": {
+      "conflicts": 0,
+      "positive": 106,
+      "zero": 2,
+      "missing_values": 164,
       "status": "partial",
       "rows": 272,
       "numeric": 108,
@@ -1665,6 +2401,10 @@
       "duplicates": 0
     },
     "2026-06-27": {
+      "conflicts": 0,
+      "positive": 116,
+      "zero": 1,
+      "missing_values": 155,
       "status": "partial",
       "rows": 272,
       "numeric": 117,
@@ -1674,6 +2414,10 @@
       "duplicates": 0
     },
     "2026-06-28": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1683,6 +2427,10 @@
       "duplicates": 0
     },
     "2026-06-29": {
+      "conflicts": 0,
+      "positive": 85,
+      "zero": 7,
+      "missing_values": 180,
       "status": "partial",
       "rows": 272,
       "numeric": 92,
@@ -1692,6 +2440,10 @@
       "duplicates": 0
     },
     "2026-06-30": {
+      "conflicts": 0,
+      "positive": 122,
+      "zero": 1,
+      "missing_values": 149,
       "status": "partial",
       "rows": 272,
       "numeric": 123,
@@ -1701,6 +2453,10 @@
       "duplicates": 0
     },
     "2026-07-01": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1710,6 +2466,10 @@
       "duplicates": 0
     },
     "2026-07-02": {
+      "conflicts": 0,
+      "positive": 102,
+      "zero": 2,
+      "missing_values": 168,
       "status": "partial",
       "rows": 272,
       "numeric": 104,
@@ -1719,6 +2479,10 @@
       "duplicates": 0
     },
     "2026-07-03": {
+      "conflicts": 0,
+      "positive": 86,
+      "zero": 4,
+      "missing_values": 182,
       "status": "partial",
       "rows": 272,
       "numeric": 90,
@@ -1728,6 +2492,10 @@
       "duplicates": 0
     },
     "2026-07-04": {
+      "conflicts": 0,
+      "positive": 105,
+      "zero": 2,
+      "missing_values": 165,
       "status": "partial",
       "rows": 272,
       "numeric": 107,
@@ -1737,6 +2505,10 @@
       "duplicates": 0
     },
     "2026-07-05": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1746,6 +2518,10 @@
       "duplicates": 0
     },
     "2026-07-06": {
+      "conflicts": 0,
+      "positive": 88,
+      "zero": 23,
+      "missing_values": 161,
       "status": "partial",
       "rows": 272,
       "numeric": 111,
@@ -1755,6 +2531,10 @@
       "duplicates": 0
     },
     "2026-07-07": {
+      "conflicts": 0,
+      "positive": 129,
+      "zero": 1,
+      "missing_values": 142,
       "status": "partial",
       "rows": 272,
       "numeric": 130,
@@ -1764,6 +2544,10 @@
       "duplicates": 0
     },
     "2026-07-08": {
+      "conflicts": 0,
+      "positive": 89,
+      "zero": 15,
+      "missing_values": 168,
       "status": "partial",
       "rows": 272,
       "numeric": 104,
@@ -1773,6 +2557,10 @@
       "duplicates": 0
     },
     "2026-07-09": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1782,6 +2570,10 @@
       "duplicates": 0
     },
     "2026-07-10": {
+      "conflicts": 0,
+      "positive": 107,
+      "zero": 1,
+      "missing_values": 164,
       "status": "partial",
       "rows": 272,
       "numeric": 108,
@@ -1791,6 +2583,10 @@
       "duplicates": 0
     },
     "2026-07-11": {
+      "conflicts": 0,
+      "positive": 103,
+      "zero": 2,
+      "missing_values": 167,
       "status": "partial",
       "rows": 272,
       "numeric": 105,
@@ -1800,6 +2596,10 @@
       "duplicates": 0
     },
     "2026-07-12": {
+      "conflicts": 0,
+      "positive": 117,
+      "zero": 1,
+      "missing_values": 154,
       "status": "partial",
       "rows": 272,
       "numeric": 118,
@@ -1809,6 +2609,10 @@
       "duplicates": 0
     },
     "2026-07-13": {
+      "conflicts": 0,
+      "positive": 102,
+      "zero": 2,
+      "missing_values": 168,
       "status": "partial",
       "rows": 272,
       "numeric": 104,
@@ -1818,6 +2622,10 @@
       "duplicates": 0
     },
     "2026-07-14": {
+      "conflicts": 0,
+      "positive": 116,
+      "zero": 1,
+      "missing_values": 155,
       "status": "partial",
       "rows": 272,
       "numeric": 117,
@@ -1827,6 +2635,10 @@
       "duplicates": 0
     },
     "2026-07-15": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1836,6 +2648,10 @@
       "duplicates": 0
     },
     "2026-07-16": {
+      "conflicts": 0,
+      "positive": 95,
+      "zero": 2,
+      "missing_values": 175,
       "status": "partial",
       "rows": 272,
       "numeric": 97,
@@ -1845,6 +2661,10 @@
       "duplicates": 0
     },
     "2026-07-17": {
+      "conflicts": 0,
+      "positive": 99,
+      "zero": 1,
+      "missing_values": 172,
       "status": "partial",
       "rows": 272,
       "numeric": 100,
@@ -1854,6 +2674,10 @@
       "duplicates": 0
     },
     "2026-07-18": {
+      "conflicts": 0,
+      "positive": 107,
+      "zero": 1,
+      "missing_values": 164,
       "status": "partial",
       "rows": 272,
       "numeric": 108,
@@ -1863,6 +2687,10 @@
       "duplicates": 0
     },
     "2026-07-19": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1872,6 +2700,10 @@
       "duplicates": 0
     },
     "2026-07-20": {
+      "conflicts": 0,
+      "positive": 105,
+      "zero": 1,
+      "missing_values": 166,
       "status": "partial",
       "rows": 272,
       "numeric": 106,
@@ -1881,6 +2713,10 @@
       "duplicates": 0
     },
     "2026-07-21": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1890,6 +2726,10 @@
       "duplicates": 0
     },
     "2026-07-22": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1899,6 +2739,10 @@
       "duplicates": 0
     },
     "2026-07-23": {
+      "conflicts": 0,
+      "positive": 87,
+      "zero": 6,
+      "missing_values": 179,
       "status": "partial",
       "rows": 272,
       "numeric": 93,
@@ -1908,6 +2752,10 @@
       "duplicates": 0
     },
     "2026-07-24": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1917,6 +2765,10 @@
       "duplicates": 0
     },
     "2026-07-25": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1926,6 +2778,10 @@
       "duplicates": 0
     },
     "2026-07-26": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1935,6 +2791,10 @@
       "duplicates": 0
     },
     "2026-07-27": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1944,6 +2804,10 @@
       "duplicates": 0
     },
     "2026-07-28": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1953,6 +2817,10 @@
       "duplicates": 0
     },
     "2026-07-29": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1962,6 +2830,10 @@
       "duplicates": 0
     },
     "2026-07-30": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1971,6 +2843,10 @@
       "duplicates": 0
     },
     "2026-07-31": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -1980,6 +2856,10 @@
       "duplicates": 0
     },
     "2026-08-01": {
+      "conflicts": 0,
+      "positive": 116,
+      "zero": 2,
+      "missing_values": 154,
       "status": "partial",
       "rows": 272,
       "numeric": 118,
@@ -1989,6 +2869,10 @@
       "duplicates": 0
     },
     "2026-08-02": {
+      "conflicts": 0,
+      "positive": 116,
+      "zero": 1,
+      "missing_values": 155,
       "status": "partial",
       "rows": 272,
       "numeric": 117,
@@ -1998,6 +2882,10 @@
       "duplicates": 0
     },
     "2026-08-03": {
+      "conflicts": 0,
+      "positive": 85,
+      "zero": 30,
+      "missing_values": 157,
       "status": "partial",
       "rows": 272,
       "numeric": 115,
@@ -2007,6 +2895,10 @@
       "duplicates": 0
     },
     "2026-08-04": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2016,6 +2908,10 @@
       "duplicates": 0
     },
     "2026-08-05": {
+      "conflicts": 0,
+      "positive": 89,
+      "zero": 4,
+      "missing_values": 178,
       "status": "partial",
       "rows": 271,
       "numeric": 93,
@@ -2025,6 +2921,10 @@
       "duplicates": 0
     },
     "2026-08-06": {
+      "conflicts": 0,
+      "positive": 103,
+      "zero": 9,
+      "missing_values": 159,
       "status": "partial",
       "rows": 271,
       "numeric": 112,
@@ -2034,6 +2934,10 @@
       "duplicates": 0
     },
     "2026-08-07": {
+      "conflicts": 0,
+      "positive": 158,
+      "zero": 1,
+      "missing_values": 112,
       "status": "partial",
       "rows": 271,
       "numeric": 159,
@@ -2043,6 +2947,10 @@
       "duplicates": 0
     },
     "2026-08-08": {
+      "conflicts": 0,
+      "positive": 131,
+      "zero": 3,
+      "missing_values": 155,
       "status": "partial",
       "rows": 289,
       "numeric": 134,
@@ -2052,6 +2960,10 @@
       "duplicates": 0
     },
     "2026-08-09": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2061,6 +2973,10 @@
       "duplicates": 0
     },
     "2026-08-10": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2070,6 +2986,10 @@
       "duplicates": 0
     },
     "2026-08-11": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2079,6 +2999,10 @@
       "duplicates": 0
     },
     "2026-08-12": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2088,6 +3012,10 @@
       "duplicates": 0
     },
     "2026-08-13": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2097,6 +3025,10 @@
       "duplicates": 0
     },
     "2026-08-14": {
+      "conflicts": 0,
+      "positive": 120,
+      "zero": 5,
+      "missing_values": 164,
       "status": "partial",
       "rows": 289,
       "numeric": 125,
@@ -2106,6 +3038,10 @@
       "duplicates": 0
     },
     "2026-08-15": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2115,6 +3051,10 @@
       "duplicates": 0
     },
     "2026-08-16": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2124,6 +3064,10 @@
       "duplicates": 0
     },
     "2026-08-17": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2133,6 +3077,10 @@
       "duplicates": 0
     },
     "2026-08-18": {
+      "conflicts": 0,
+      "positive": 98,
+      "zero": 16,
+      "missing_values": 176,
       "status": "partial",
       "rows": 290,
       "numeric": 114,
@@ -2142,6 +3090,10 @@
       "duplicates": 0
     },
     "2026-08-19": {
+      "conflicts": 0,
+      "positive": 96,
+      "zero": 17,
+      "missing_values": 177,
       "status": "partial",
       "rows": 290,
       "numeric": 113,
@@ -2151,6 +3103,10 @@
       "duplicates": 0
     },
     "2026-08-20": {
+      "conflicts": 0,
+      "positive": 117,
+      "zero": 3,
+      "missing_values": 170,
       "status": "partial",
       "rows": 290,
       "numeric": 120,
@@ -2160,6 +3116,10 @@
       "duplicates": 0
     },
     "2026-08-21": {
+      "conflicts": 0,
+      "positive": 102,
+      "zero": 10,
+      "missing_values": 178,
       "status": "partial",
       "rows": 290,
       "numeric": 112,
@@ -2169,6 +3129,10 @@
       "duplicates": 0
     },
     "2026-08-22": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2178,6 +3142,10 @@
       "duplicates": 0
     },
     "2026-08-23": {
+      "conflicts": 0,
+      "positive": 106,
+      "zero": 2,
+      "missing_values": 182,
       "status": "partial",
       "rows": 290,
       "numeric": 108,
@@ -2187,6 +3155,10 @@
       "duplicates": 0
     },
     "2026-08-24": {
+      "conflicts": 0,
+      "positive": 109,
+      "zero": 3,
+      "missing_values": 178,
       "status": "partial",
       "rows": 290,
       "numeric": 112,
@@ -2196,6 +3168,10 @@
       "duplicates": 0
     },
     "2026-08-25": {
+      "conflicts": 0,
+      "positive": 95,
+      "zero": 10,
+      "missing_values": 185,
       "status": "partial",
       "rows": 290,
       "numeric": 105,
@@ -2205,6 +3181,10 @@
       "duplicates": 0
     },
     "2026-08-26": {
+      "conflicts": 0,
+      "positive": 117,
+      "zero": 4,
+      "missing_values": 169,
       "status": "partial",
       "rows": 290,
       "numeric": 121,
@@ -2214,6 +3194,10 @@
       "duplicates": 0
     },
     "2026-08-27": {
+      "conflicts": 0,
+      "positive": 111,
+      "zero": 9,
+      "missing_values": 170,
       "status": "partial",
       "rows": 290,
       "numeric": 120,
@@ -2223,6 +3207,10 @@
       "duplicates": 0
     },
     "2026-08-28": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2232,6 +3220,10 @@
       "duplicates": 0
     },
     "2026-08-29": {
+      "conflicts": 0,
+      "positive": 108,
+      "zero": 2,
+      "missing_values": 180,
       "status": "partial",
       "rows": 290,
       "numeric": 110,
@@ -2241,6 +3233,10 @@
       "duplicates": 0
     },
     "2026-08-30": {
+      "conflicts": 0,
+      "positive": 115,
+      "zero": 1,
+      "missing_values": 174,
       "status": "partial",
       "rows": 290,
       "numeric": 116,
@@ -2250,6 +3246,10 @@
       "duplicates": 0
     },
     "2026-08-31": {
+      "conflicts": 0,
+      "positive": 116,
+      "zero": 1,
+      "missing_values": 173,
       "status": "partial",
       "rows": 290,
       "numeric": 117,
@@ -2259,6 +3259,10 @@
       "duplicates": 0
     },
     "2026-09-01": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2268,6 +3272,10 @@
       "duplicates": 0
     },
     "2026-09-02": {
+      "conflicts": 0,
+      "positive": 95,
+      "zero": 9,
+      "missing_values": 186,
       "status": "partial",
       "rows": 290,
       "numeric": 104,
@@ -2277,6 +3285,10 @@
       "duplicates": 0
     },
     "2026-09-03": {
+      "conflicts": 0,
+      "positive": 109,
+      "zero": 10,
+      "missing_values": 171,
       "status": "partial",
       "rows": 290,
       "numeric": 119,
@@ -2286,6 +3298,10 @@
       "duplicates": 0
     },
     "2026-09-04": {
+      "conflicts": 0,
+      "positive": 107,
+      "zero": 1,
+      "missing_values": 182,
       "status": "partial",
       "rows": 290,
       "numeric": 108,
@@ -2295,6 +3311,10 @@
       "duplicates": 0
     },
     "2026-09-05": {
+      "conflicts": 0,
+      "positive": 123,
+      "zero": 4,
+      "missing_values": 163,
       "status": "partial",
       "rows": 290,
       "numeric": 127,
@@ -2304,6 +3324,10 @@
       "duplicates": 0
     },
     "2026-09-06": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2313,6 +3337,10 @@
       "duplicates": 0
     },
     "2026-09-07": {
+      "conflicts": 0,
+      "positive": 82,
+      "zero": 39,
+      "missing_values": 169,
       "status": "partial",
       "rows": 290,
       "numeric": 121,
@@ -2322,6 +3350,10 @@
       "duplicates": 0
     },
     "2026-09-08": {
+      "conflicts": 0,
+      "positive": 92,
+      "zero": 2,
+      "missing_values": 196,
       "status": "partial",
       "rows": 290,
       "numeric": 94,
@@ -2331,6 +3363,10 @@
       "duplicates": 0
     },
     "2026-09-09": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2340,6 +3376,10 @@
       "duplicates": 0
     },
     "2026-09-10": {
+      "conflicts": 0,
+      "positive": 116,
+      "zero": 1,
+      "missing_values": 173,
       "status": "partial",
       "rows": 290,
       "numeric": 117,
@@ -2349,6 +3389,10 @@
       "duplicates": 0
     },
     "2026-09-11": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2358,6 +3402,10 @@
       "duplicates": 0
     },
     "2026-09-12": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2367,6 +3415,10 @@
       "duplicates": 0
     },
     "2026-09-13": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2376,6 +3428,10 @@
       "duplicates": 0
     },
     "2026-09-14": {
+      "conflicts": 0,
+      "positive": 122,
+      "zero": 1,
+      "missing_values": 167,
       "status": "partial",
       "rows": 290,
       "numeric": 123,
@@ -2385,6 +3441,10 @@
       "duplicates": 0
     },
     "2026-09-15": {
+      "conflicts": 0,
+      "positive": 121,
+      "zero": 4,
+      "missing_values": 165,
       "status": "partial",
       "rows": 290,
       "numeric": 125,
@@ -2394,6 +3454,10 @@
       "duplicates": 0
     },
     "2026-09-16": {
+      "conflicts": 0,
+      "positive": 103,
+      "zero": 8,
+      "missing_values": 179,
       "status": "partial",
       "rows": 290,
       "numeric": 111,
@@ -2403,6 +3467,10 @@
       "duplicates": 0
     },
     "2026-09-17": {
+      "conflicts": 0,
+      "positive": 110,
+      "zero": 6,
+      "missing_values": 174,
       "status": "partial",
       "rows": 290,
       "numeric": 116,
@@ -2412,6 +3480,10 @@
       "duplicates": 0
     },
     "2026-09-18": {
+      "conflicts": 0,
+      "positive": 102,
+      "zero": 3,
+      "missing_values": 185,
       "status": "partial",
       "rows": 290,
       "numeric": 105,
@@ -2421,6 +3493,10 @@
       "duplicates": 0
     },
     "2026-09-19": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2430,6 +3506,10 @@
       "duplicates": 0
     },
     "2026-09-20": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2439,6 +3519,10 @@
       "duplicates": 0
     },
     "2026-09-21": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2448,6 +3532,10 @@
       "duplicates": 0
     },
     "2026-09-22": {
+      "conflicts": 0,
+      "positive": 107,
+      "zero": 1,
+      "missing_values": 182,
       "status": "partial",
       "rows": 290,
       "numeric": 108,
@@ -2457,6 +3545,10 @@
       "duplicates": 0
     },
     "2026-09-23": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2466,6 +3558,10 @@
       "duplicates": 0
     },
     "2026-09-24": {
+      "conflicts": 0,
+      "positive": 110,
+      "zero": 1,
+      "missing_values": 179,
       "status": "partial",
       "rows": 290,
       "numeric": 111,
@@ -2475,6 +3571,10 @@
       "duplicates": 0
     },
     "2026-09-25": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2484,6 +3584,10 @@
       "duplicates": 0
     },
     "2026-09-26": {
+      "conflicts": 0,
+      "positive": 109,
+      "zero": 1,
+      "missing_values": 180,
       "status": "partial",
       "rows": 290,
       "numeric": 110,
@@ -2493,6 +3597,10 @@
       "duplicates": 0
     },
     "2026-09-27": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2502,6 +3610,10 @@
       "duplicates": 0
     },
     "2026-09-28": {
+      "conflicts": 0,
+      "positive": 92,
+      "zero": 8,
+      "missing_values": 190,
       "status": "partial",
       "rows": 290,
       "numeric": 100,
@@ -2511,6 +3623,10 @@
       "duplicates": 0
     },
     "2026-09-29": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2520,6 +3636,10 @@
       "duplicates": 0
     },
     "2026-09-30": {
+      "conflicts": 0,
+      "positive": 112,
+      "zero": 1,
+      "missing_values": 177,
       "status": "partial",
       "rows": 290,
       "numeric": 113,
@@ -2529,6 +3649,10 @@
       "duplicates": 0
     },
     "2026-10-01": {
+      "conflicts": 0,
+      "positive": 106,
+      "zero": 5,
+      "missing_values": 178,
       "status": "partial",
       "rows": 289,
       "numeric": 111,
@@ -2538,6 +3662,10 @@
       "duplicates": 0
     },
     "2026-10-02": {
+      "conflicts": 0,
+      "positive": 93,
+      "zero": 14,
+      "missing_values": 182,
       "status": "partial",
       "rows": 289,
       "numeric": 107,
@@ -2547,6 +3675,10 @@
       "duplicates": 0
     },
     "2026-10-03": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2556,6 +3688,10 @@
       "duplicates": 0
     },
     "2026-10-04": {
+      "conflicts": 0,
+      "positive": 133,
+      "zero": 3,
+      "missing_values": 154,
       "status": "partial",
       "rows": 290,
       "numeric": 136,
@@ -2565,6 +3701,10 @@
       "duplicates": 0
     },
     "2026-10-05": {
+      "conflicts": 0,
+      "positive": 85,
+      "zero": 42,
+      "missing_values": 163,
       "status": "partial",
       "rows": 290,
       "numeric": 127,
@@ -2574,6 +3714,10 @@
       "duplicates": 0
     },
     "2026-10-06": {
+      "conflicts": 0,
+      "positive": 97,
+      "zero": 4,
+      "missing_values": 189,
       "status": "partial",
       "rows": 290,
       "numeric": 101,
@@ -2583,6 +3727,10 @@
       "duplicates": 0
     },
     "2026-10-07": {
+      "conflicts": 0,
+      "positive": 104,
+      "zero": 22,
+      "missing_values": 164,
       "status": "partial",
       "rows": 290,
       "numeric": 126,
@@ -2592,6 +3740,10 @@
       "duplicates": 0
     },
     "2026-10-08": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2601,6 +3753,10 @@
       "duplicates": 0
     },
     "2026-10-09": {
+      "conflicts": 0,
+      "positive": 93,
+      "zero": 8,
+      "missing_values": 189,
       "status": "partial",
       "rows": 290,
       "numeric": 101,
@@ -2610,6 +3766,10 @@
       "duplicates": 0
     },
     "2026-10-10": {
+      "conflicts": 0,
+      "positive": 140,
+      "zero": 1,
+      "missing_values": 149,
       "status": "partial",
       "rows": 290,
       "numeric": 141,
@@ -2619,6 +3779,10 @@
       "duplicates": 0
     },
     "2026-10-11": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2628,6 +3792,10 @@
       "duplicates": 0
     },
     "2026-10-12": {
+      "conflicts": 0,
+      "positive": 111,
+      "zero": 4,
+      "missing_values": 175,
       "status": "partial",
       "rows": 290,
       "numeric": 115,
@@ -2637,6 +3805,10 @@
       "duplicates": 0
     },
     "2026-10-13": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2646,6 +3818,10 @@
       "duplicates": 0
     },
     "2026-10-14": {
+      "conflicts": 0,
+      "positive": 89,
+      "zero": 5,
+      "missing_values": 196,
       "status": "partial",
       "rows": 290,
       "numeric": 94,
@@ -2655,6 +3831,10 @@
       "duplicates": 0
     },
     "2026-10-15": {
+      "conflicts": 0,
+      "positive": 103,
+      "zero": 16,
+      "missing_values": 171,
       "status": "partial",
       "rows": 290,
       "numeric": 119,
@@ -2664,6 +3844,10 @@
       "duplicates": 0
     },
     "2026-10-16": {
+      "conflicts": 0,
+      "positive": 107,
+      "zero": 22,
+      "missing_values": 161,
       "status": "partial",
       "rows": 290,
       "numeric": 129,
@@ -2673,6 +3857,10 @@
       "duplicates": 0
     },
     "2026-10-17": {
+      "conflicts": 0,
+      "positive": 112,
+      "zero": 6,
+      "missing_values": 172,
       "status": "partial",
       "rows": 290,
       "numeric": 118,
@@ -2682,6 +3870,10 @@
       "duplicates": 0
     },
     "2026-10-18": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2691,6 +3883,10 @@
       "duplicates": 0
     },
     "2026-10-19": {
+      "conflicts": 0,
+      "positive": 95,
+      "zero": 18,
+      "missing_values": 177,
       "status": "partial",
       "rows": 290,
       "numeric": 113,
@@ -2700,6 +3896,10 @@
       "duplicates": 0
     },
     "2026-10-20": {
+      "conflicts": 0,
+      "positive": 121,
+      "zero": 2,
+      "missing_values": 167,
       "status": "partial",
       "rows": 290,
       "numeric": 123,
@@ -2709,6 +3909,10 @@
       "duplicates": 0
     },
     "2026-10-21": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2718,6 +3922,10 @@
       "duplicates": 0
     },
     "2026-10-22": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2727,6 +3935,10 @@
       "duplicates": 0
     },
     "2026-10-23": {
+      "conflicts": 0,
+      "positive": 100,
+      "zero": 15,
+      "missing_values": 175,
       "status": "partial",
       "rows": 290,
       "numeric": 115,
@@ -2736,6 +3948,10 @@
       "duplicates": 0
     },
     "2026-10-24": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2745,6 +3961,10 @@
       "duplicates": 0
     },
     "2026-10-25": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2754,6 +3974,10 @@
       "duplicates": 0
     },
     "2026-10-26": {
+      "conflicts": 0,
+      "positive": 102,
+      "zero": 5,
+      "missing_values": 183,
       "status": "partial",
       "rows": 290,
       "numeric": 107,
@@ -2763,6 +3987,10 @@
       "duplicates": 0
     },
     "2026-10-27": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2772,6 +4000,10 @@
       "duplicates": 0
     },
     "2026-10-28": {
+      "conflicts": 0,
+      "positive": 85,
+      "zero": 21,
+      "missing_values": 184,
       "status": "partial",
       "rows": 290,
       "numeric": 106,
@@ -2781,6 +4013,10 @@
       "duplicates": 0
     },
     "2026-10-29": {
+      "conflicts": 0,
+      "positive": 91,
+      "zero": 20,
+      "missing_values": 179,
       "status": "partial",
       "rows": 290,
       "numeric": 111,
@@ -2790,6 +4026,10 @@
       "duplicates": 0
     },
     "2026-10-30": {
+      "conflicts": 0,
+      "positive": 113,
+      "zero": 1,
+      "missing_values": 176,
       "status": "partial",
       "rows": 290,
       "numeric": 114,
@@ -2799,6 +4039,10 @@
       "duplicates": 0
     },
     "2026-10-31": {
+      "conflicts": 0,
+      "positive": 121,
+      "zero": 3,
+      "missing_values": 166,
       "status": "partial",
       "rows": 290,
       "numeric": 124,
@@ -2808,6 +4052,10 @@
       "duplicates": 0
     },
     "2026-11-01": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2817,6 +4065,10 @@
       "duplicates": 0
     },
     "2026-11-02": {
+      "conflicts": 0,
+      "positive": 0,
+      "zero": 0,
+      "missing_values": 0,
       "status": "missing",
       "rows": 0,
       "numeric": 0,
@@ -2826,6 +4078,10 @@
       "duplicates": 0
     },
     "2026-11-03": {
+      "conflicts": 0,
+      "positive": 106,
+      "zero": 6,
+      "missing_values": 178,
       "status": "partial",
       "rows": 290,
       "numeric": 112,
@@ -2835,6 +4091,10 @@
       "duplicates": 0
     },
     "2026-11-04": {
+      "conflicts": 0,
+      "positive": 106,
+      "zero": 22,
+      "missing_values": 162,
       "status": "partial",
       "rows": 290,
       "numeric": 128,
@@ -2844,6 +4104,10 @@
       "duplicates": 0
     },
     "2026-11-05": {
+      "conflicts": 0,
+      "positive": 103,
+      "zero": 29,
+      "missing_values": 158,
       "status": "partial",
       "rows": 290,
       "numeric": 132,
@@ -2853,6 +4117,10 @@
       "duplicates": 0
     },
     "2026-11-06": {
+      "conflicts": 0,
+      "positive": 92,
+      "zero": 10,
+      "missing_values": 188,
       "status": "partial",
       "rows": 290,
       "numeric": 102,
@@ -2862,24 +4130,36 @@
       "duplicates": 0
     },
     "2026-11-07": {
-      "status": "missing",
-      "rows": 0,
-      "numeric": 0,
+      "conflicts": 0,
+      "positive": 103,
+      "zero": 0,
+      "missing_values": 0,
+      "status": "partial",
+      "rows": 103,
+      "numeric": 103,
       "negative": 0,
       "source_count_verified": false,
       "invalid": 0,
       "duplicates": 0
     },
     "2026-11-08": {
-      "status": "missing",
-      "rows": 0,
-      "numeric": 0,
+      "conflicts": 0,
+      "positive": 100,
+      "zero": 0,
+      "missing_values": 0,
+      "status": "partial",
+      "rows": 100,
+      "numeric": 100,
       "negative": 0,
       "source_count_verified": false,
       "invalid": 0,
       "duplicates": 0
     },
     "2026-11-09": {
+      "conflicts": 0,
+      "positive": 92,
+      "zero": 8,
+      "missing_values": 190,
       "status": "partial",
       "rows": 290,
       "numeric": 100,
@@ -2889,6 +4169,10 @@
       "duplicates": 0
     },
     "2026-11-10": {
+      "conflicts": 0,
+      "positive": 106,
+      "zero": 2,
+      "missing_values": 182,
       "status": "partial",
       "rows": 290,
       "numeric": 108,
@@ -2898,6 +4182,10 @@
       "duplicates": 0
     },
     "2026-11-11": {
+      "conflicts": 0,
+      "positive": 135,
+      "zero": 4,
+      "missing_values": 151,
       "status": "partial",
       "rows": 290,
       "numeric": 139,
@@ -2907,6 +4195,10 @@
       "duplicates": 0
     },
     "2026-11-12": {
+      "conflicts": 0,
+      "positive": 92,
+      "zero": 25,
+      "missing_values": 173,
       "status": "partial",
       "rows": 290,
       "numeric": 117,
@@ -2916,15 +4208,23 @@
       "duplicates": 0
     },
     "2026-11-13": {
-      "status": "missing",
-      "rows": 0,
-      "numeric": 0,
+      "conflicts": 0,
+      "positive": 85,
+      "zero": 0,
+      "missing_values": 0,
+      "status": "partial",
+      "rows": 85,
+      "numeric": 85,
       "negative": 0,
       "source_count_verified": false,
       "invalid": 0,
       "duplicates": 0
     },
     "2026-11-14": {
+      "conflicts": 0,
+      "positive": 111,
+      "zero": 0,
+      "missing_values": 0,
       "status": "partial",
       "rows": 111,
       "numeric": 111,
@@ -2934,6 +4234,10 @@
       "duplicates": 0
     },
     "2026-11-15": {
+      "conflicts": 0,
+      "positive": 115,
+      "zero": 3,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -2943,6 +4247,10 @@
       "duplicates": 0
     },
     "2026-11-16": {
+      "conflicts": 0,
+      "positive": 96,
+      "zero": 22,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -2952,6 +4260,10 @@
       "duplicates": 0
     },
     "2026-11-17": {
+      "conflicts": 0,
+      "positive": 89,
+      "zero": 10,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -2961,6 +4273,10 @@
       "duplicates": 0
     },
     "2026-11-18": {
+      "conflicts": 0,
+      "positive": 102,
+      "zero": 21,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -2970,6 +4286,10 @@
       "duplicates": 0
     },
     "2026-11-19": {
+      "conflicts": 0,
+      "positive": 80,
+      "zero": 28,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -2979,6 +4299,10 @@
       "duplicates": 0
     },
     "2026-11-20": {
+      "conflicts": 0,
+      "positive": 116,
+      "zero": 3,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -2988,6 +4312,10 @@
       "duplicates": 0
     },
     "2026-11-21": {
+      "conflicts": 0,
+      "positive": 144,
+      "zero": 2,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -2997,6 +4325,10 @@
       "duplicates": 0
     },
     "2026-11-22": {
+      "conflicts": 0,
+      "positive": 111,
+      "zero": 1,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3006,6 +4338,10 @@
       "duplicates": 0
     },
     "2026-11-23": {
+      "conflicts": 0,
+      "positive": 104,
+      "zero": 4,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3015,6 +4351,10 @@
       "duplicates": 0
     },
     "2026-11-24": {
+      "conflicts": 0,
+      "positive": 111,
+      "zero": 1,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3024,6 +4364,10 @@
       "duplicates": 0
     },
     "2026-11-25": {
+      "conflicts": 0,
+      "positive": 103,
+      "zero": 17,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3033,6 +4377,10 @@
       "duplicates": 0
     },
     "2026-11-26": {
+      "conflicts": 0,
+      "positive": 107,
+      "zero": 11,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3042,6 +4390,10 @@
       "duplicates": 0
     },
     "2026-11-27": {
+      "conflicts": 0,
+      "positive": 93,
+      "zero": 4,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3051,6 +4403,10 @@
       "duplicates": 0
     },
     "2026-11-28": {
+      "conflicts": 0,
+      "positive": 122,
+      "zero": 1,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3060,6 +4416,10 @@
       "duplicates": 0
     },
     "2026-11-29": {
+      "conflicts": 0,
+      "positive": 98,
+      "zero": 2,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3069,6 +4429,10 @@
       "duplicates": 0
     },
     "2026-11-30": {
+      "conflicts": 0,
+      "positive": 113,
+      "zero": 3,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3078,6 +4442,10 @@
       "duplicates": 0
     },
     "2026-12-01": {
+      "conflicts": 0,
+      "positive": 115,
+      "zero": 21,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3087,6 +4455,10 @@
       "duplicates": 0
     },
     "2026-12-02": {
+      "conflicts": 0,
+      "positive": 114,
+      "zero": 5,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3096,6 +4468,10 @@
       "duplicates": 0
     },
     "2026-12-03": {
+      "conflicts": 0,
+      "positive": 110,
+      "zero": 11,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3105,6 +4481,10 @@
       "duplicates": 0
     },
     "2026-12-04": {
+      "conflicts": 0,
+      "positive": 102,
+      "zero": 3,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3114,6 +4494,10 @@
       "duplicates": 0
     },
     "2026-12-05": {
+      "conflicts": 0,
+      "positive": 136,
+      "zero": 0,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3123,6 +4507,10 @@
       "duplicates": 0
     },
     "2026-12-06": {
+      "conflicts": 0,
+      "positive": 108,
+      "zero": 0,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3132,6 +4520,10 @@
       "duplicates": 0
     },
     "2026-12-07": {
+      "conflicts": 0,
+      "positive": 113,
+      "zero": 27,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3141,6 +4533,10 @@
       "duplicates": 0
     },
     "2026-12-08": {
+      "conflicts": 0,
+      "positive": 97,
+      "zero": 13,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3150,6 +4546,10 @@
       "duplicates": 0
     },
     "2026-12-09": {
+      "conflicts": 0,
+      "positive": 90,
+      "zero": 12,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3159,6 +4559,10 @@
       "duplicates": 0
     },
     "2026-12-10": {
+      "conflicts": 0,
+      "positive": 110,
+      "zero": 0,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3168,6 +4572,10 @@
       "duplicates": 0
     },
     "2026-12-11": {
+      "conflicts": 0,
+      "positive": 97,
+      "zero": 10,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3177,6 +4585,10 @@
       "duplicates": 0
     },
     "2026-12-12": {
+      "conflicts": 0,
+      "positive": 114,
+      "zero": 1,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3186,6 +4598,10 @@
       "duplicates": 0
     },
     "2026-12-13": {
+      "conflicts": 0,
+      "positive": 109,
+      "zero": 2,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3195,6 +4611,10 @@
       "duplicates": 0
     },
     "2026-12-14": {
+      "conflicts": 0,
+      "positive": 103,
+      "zero": 1,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3204,6 +4624,10 @@
       "duplicates": 0
     },
     "2026-12-15": {
+      "conflicts": 0,
+      "positive": 96,
+      "zero": 13,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3213,6 +4637,10 @@
       "duplicates": 0
     },
     "2026-12-16": {
+      "conflicts": 0,
+      "positive": 100,
+      "zero": 14,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3222,6 +4650,10 @@
       "duplicates": 0
     },
     "2026-12-17": {
+      "conflicts": 0,
+      "positive": 105,
+      "zero": 8,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3231,6 +4663,10 @@
       "duplicates": 0
     },
     "2026-12-18": {
+      "conflicts": 0,
+      "positive": 101,
+      "zero": 6,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3240,6 +4676,10 @@
       "duplicates": 0
     },
     "2026-12-19": {
+      "conflicts": 0,
+      "positive": 115,
+      "zero": 2,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3249,6 +4689,10 @@
       "duplicates": 0
     },
     "2026-12-20": {
+      "conflicts": 0,
+      "positive": 126,
+      "zero": 0,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 290,
       "numeric": 290,
@@ -3258,6 +4702,10 @@
       "duplicates": 0
     },
     "2026-12-21": {
+      "conflicts": 0,
+      "positive": 87,
+      "zero": 54,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 322,
       "numeric": 322,
@@ -3267,6 +4715,10 @@
       "duplicates": 0
     },
     "2026-12-22": {
+      "conflicts": 0,
+      "positive": 104,
+      "zero": 48,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 322,
       "numeric": 322,
@@ -3276,6 +4728,10 @@
       "duplicates": 0
     },
     "2026-12-23": {
+      "conflicts": 0,
+      "positive": 99,
+      "zero": 51,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 322,
       "numeric": 322,
@@ -3285,6 +4741,10 @@
       "duplicates": 0
     },
     "2026-12-24": {
+      "conflicts": 0,
+      "positive": 108,
+      "zero": 33,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 322,
       "numeric": 322,
@@ -3294,6 +4754,10 @@
       "duplicates": 0
     },
     "2026-12-25": {
+      "conflicts": 0,
+      "positive": 107,
+      "zero": 45,
+      "missing_values": 0,
       "status": "complete_candidate",
       "rows": 322,
       "numeric": 322,
@@ -3303,15 +4767,23 @@
       "duplicates": 0
     },
     "2026-12-26": {
+      "conflicts": 0,
+      "positive": 147,
+      "zero": 2,
+      "missing_values": 168,
       "status": "partial",
       "rows": 322,
-      "numeric": 150,
-      "negative": 1,
+      "numeric": 154,
+      "negative": 5,
       "source_count_verified": false,
       "invalid": 0,
       "duplicates": 0
     },
     "2026-12-27": {
+      "conflicts": 0,
+      "positive": 132,
+      "zero": 3,
+      "missing_values": 186,
       "status": "partial",
       "rows": 322,
       "numeric": 136,
@@ -3321,6 +4793,10 @@
       "duplicates": 0
     },
     "2026-12-28": {
+      "conflicts": 0,
+      "positive": 107,
+      "zero": 2,
+      "missing_values": 212,
       "status": "partial",
       "rows": 322,
       "numeric": 110,
@@ -3330,15 +4806,23 @@
       "duplicates": 0
     },
     "2026-12-29": {
+      "conflicts": 0,
+      "positive": 118,
+      "zero": 4,
+      "missing_values": 115,
       "status": "partial",
       "rows": 322,
-      "numeric": 123,
-      "negative": 1,
+      "numeric": 207,
+      "negative": 85,
       "source_count_verified": false,
       "invalid": 0,
       "duplicates": 0
     },
     "2026-12-30": {
+      "conflicts": 0,
+      "positive": 128,
+      "zero": 3,
+      "missing_values": 190,
       "status": "partial",
       "rows": 322,
       "numeric": 132,
@@ -3348,6 +4832,10 @@
       "duplicates": 0
     },
     "2026-12-31": {
+      "conflicts": 0,
+      "positive": 153,
+      "zero": 2,
+      "missing_values": 167,
       "status": "partial",
       "rows": 322,
       "numeric": 155,

@@ -20,3 +20,9 @@ Locally restored missing reports: []
 Backfill queue: ['2026-12-26', '2026-12-27', '2026-12-28']
 Source temporarily unavailable; leaving pending days intact.
 Recent days still incomplete: ['2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']
+Locally restored missing reports: []
+Backfill queue: ['2026-12-26', '2026-12-27', '2026-12-28']
+Pending 2026-12-26 Partial public report saved: 2026-12-26 150/322 signed values
+Pending 2026-12-27 Partial public report saved: 2026-12-27 136/322 signed values
+Pending 2026-12-28 Partial public report saved: 2026-12-28 110/322 signed values
+Recent days still incomplete: ['2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']

@@ -1,4 +1,5 @@
-ERROR: Source unavailable: https://min-repo.com/3560863/?kishu=all
+ERROR: Partial public report saved: 2026-12-31 155/322 signed values
+Number-order data 2026-12-31: +0
 Traceback (most recent call last):
   File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 1020, in <module>
     main()
@@ -8,48 +9,20 @@ Traceback (most recent call last):
   File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 460, in collect_rows
     rows, parsed_count = collect_verified_report(report_url,target_date)
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 432, in collect_verified_report
-    rows = rendered_full(session,report_url.rstrip("/") + "/?kishu=all",target_date,top)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/collect_monthly_history.py", line 147, in rendered_full
-    stop_source(f"Source unavailable: {url}")
-  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/collect_monthly_history.py", line 38, in stop_source
-    raise StopBatch(message)
-collect_monthly_history.StopBatch: Source unavailable: https://min-repo.com/3560863/?kishu=all
+  File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 451, in collect_verified_report
+    raise ValueError(f"Partial public report saved: {target_date} {inspect(rows).numeric}/{len(rows)} signed values")
+ValueError: Partial public report saved: 2026-12-31 155/322 signed values
 Locally restored missing reports: []
 Backfill queue: ['2026-12-26', '2026-12-27', '2026-12-28']
-Source temporarily unavailable; leaving pending days intact.
-Recent days still incomplete: ['2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']
-Locally restored missing reports: []
-Backfill queue: ['2026-12-26', '2026-12-27', '2026-12-28']
-Pending 2026-12-26 Partial public report saved: 2026-12-26 150/322 signed values
-Pending 2026-12-27 Partial public report saved: 2026-12-27 136/322 signed values
-Pending 2026-12-28 Partial public report saved: 2026-12-28 110/322 signed values
-Recent days still incomplete: ['2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']
-Locally restored missing reports: []
-Backfill queue: ['2026-12-29', '2026-12-30', '2026-12-26']
-Stopped remote backfill: Source unavailable: 200 https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date=2026-12-29
-Recent days still incomplete: ['2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']
-Locally restored missing reports: []
-Backfill queue: ['2026-12-30', '2026-12-26', '2026-12-27']
-Number-order data 2026-12-30: +0
-Pending 2026-12-30 Partial public report saved: 2026-12-30 132/322 signed values
+Unit history https://min-repo.com/3560863/?num=447: No unit history table
+Unit history https://min-repo.com/3560863/?num=493: No unit history table
+Unit history https://min-repo.com/3560863/?num=496: No unit history table
+Unit history https://min-repo.com/3560863/?num=500: No unit history table
+Unit history https://min-repo.com/3560863/?num=503: No unit history table
 Number-order data 2026-12-26: +0
-Pending 2026-12-26 Partial public report saved: 2026-12-26 154/322 signed values
+Pending 2026-12-26 Partial public report saved: 2026-12-26 155/322 signed values
 Number-order data 2026-12-27: +0
-Pending 2026-12-27 Partial public report saved: 2026-12-27 136/322 signed values
-Recent days still incomplete: ['2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']
-Locally restored missing reports: []
-Backfill queue: ['2026-12-28', '2026-12-29', '2026-12-30']
-Unit history https://min-repo.com/3560863/?num=371: 9 numeric, restored [('2026-12-30', -2373), ('2026-12-29', -1931), ('2026-12-28', -1698), ('2026-12-27', -3280), ('2026-12-26', -4535)]
-Unit history https://min-repo.com/3560863/?num=429: No unit history table
-Unit history https://min-repo.com/3560863/?num=435: No unit history table
-Unit history https://min-repo.com/3560863/?num=439: No unit history table
-Unit history https://min-repo.com/3560863/?num=444: No unit history table
+Pending 2026-12-27 Partial public report saved: 2026-12-27 137/322 signed values
 Number-order data 2026-12-28: +0
 Pending 2026-12-28 Partial public report saved: 2026-12-28 111/322 signed values
-Number-order data 2026-12-29: +0
-Pending 2026-12-29 Partial public report saved: 2026-12-29 208/322 signed values
-Number-order data 2026-12-30: +0
-Pending 2026-12-30 Partial public report saved: 2026-12-30 133/322 signed values
 Recent days still incomplete: ['2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']

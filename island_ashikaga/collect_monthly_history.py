@@ -61,7 +61,8 @@ def pending_days():
     days = [(START + timedelta(days=i)).isoformat() for i in range(max(0, (end-START).days+1))]
     return sorted((d for d in days if not archive_complete(ROOT,d)
                    and not (ARCHIVE/f"{d}.csv").exists() and retry_ready(attempts.get(d))),
-                  key=lambda d: (retry_count(attempts.get(d)), d))
+                  key=lambda d: (retry_count(attempts.get(d)),
+                                 not (ROOT/"history"/f"{d}.csv").exists(), d))
 
 def fetch(session, url):
     if STOP_MARKER.exists():
@@ -124,7 +125,28 @@ def read_full(session, url, day, top):
     """Parse the ordinary public report, including explicit signed values."""
     if not re.fullmatch(r"https://min-repo\.com/\d+/\?kishu=all",url):
         raise ValueError("Unexpected report URL")
-    return parse_full(top,fetch(session,url),day)
+    page = fetch(session,url)
+    rows = parse_full(top,page,day)
+    if not any(r["diff"] is None for r in rows):
+        return rows
+    # Only use the public number-order link for the same dated report.
+    ordered = url + "&sort=num"
+    if not any(urljoin(url, a["href"]) == ordered for a in page.find_all("a",href=True)):
+        return rows
+    try:
+        other = parse_full(top,fetch(session,ordered),day)
+        if len(other) != len(rows):
+            raise ValueError("Number-order row count mismatch")
+        merged = merge_signed(rows,other)
+        gained = sum(r["diff"] is None for r in rows) - sum(r["diff"] is None for r in merged)
+        print(f"Number-order data {day}: +{gained}")
+        return merged
+    except StopBatch as exc:
+        # fetch set the stop marker. Keep the primary observation without further requests.
+        print("Stopped supplemental collection:",exc)
+    except (ValueError,requests.RequestException) as exc:
+        print("Skipped unverified number-order data:",exc)
+    return rows
 
 def merge_signed(raw,shown):
     """A supplemental table may fill a subset of the exact day and machine list."""

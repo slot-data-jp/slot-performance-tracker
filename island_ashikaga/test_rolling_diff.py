@@ -142,5 +142,40 @@ class SignedRecoveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             merge_signed([dict(row,diff=0)],[dict(row,diff=-2559)])
 
+class ReconciliationTests(unittest.TestCase):
+    def test_history_only_and_conflict(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from data_quality import snapshot, audit, START
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"history").mkdir()
+            (root/"monthly_history").mkdir()
+            d=START.isoformat()
+            h=root/f"history/{d}.csv"
+            h.write_text("machine,number,diff\nA,321,18\n")
+            info=audit(root,START)
+            self.assertEqual((info["missing"],info["partial"],info["positive"]),(0,1,1))
+            path=root/f"monthly_history/{d}.csv"
+            path.write_text("machine,number,diff\nA,321,\nB,322,-20\nC,323,0\n")
+            info=audit(root,START)
+            self.assertEqual((info["numeric"],info["negative"],info["zero"]),(3,1,1))
+            h.write_text("machine,number,diff\nB,322,100\n")
+            rows,full,conflicts=snapshot(root,d)
+            self.assertEqual((rows[1]["diff"],full,conflicts),("",False,1))
+
+    def test_verified_ordered_page(self):
+        from bs4 import BeautifulSoup
+        from unittest.mock import patch
+        from collect_monthly_history import read_full
+        url="https://min-repo.com/123/?kishu=all"
+        page=BeautifulSoup('<a href="?kishu=all&amp;sort=num">台番順</a>',"html.parser")
+        row={"machine":"A","number":321,"diff":None}
+        with patch("collect_monthly_history.fetch",return_value=page) as fetched, patch(
+                "collect_monthly_history.parse_full",side_effect=[[row],[dict(row,diff=-201)]]):
+            result=read_full(None,url,"2026-12-26",page)
+            self.assertEqual(result[0]["diff"],-201)
+            self.assertEqual(fetched.call_args.args[1],url+"&sort=num")
+
 if __name__ == "__main__":
     unittest.main()

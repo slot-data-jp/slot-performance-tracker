@@ -9,7 +9,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import markdown
-from data_quality import full_candidate, inspect, read_rows, source_url, audit
+from data_quality import full_candidate, inspect, read_rows, source_url, audit, snapshot
+from functools import lru_cache
 from urllib.parse import urlsplit, parse_qs, urlencode, urlunsplit
 
 ROOT = Path(__file__).resolve().parent
@@ -77,11 +78,22 @@ def machine_url(report_url: str, number: str) -> str:
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode({"num": number}), ""))
 
 
+@lru_cache(maxsize=512)
+def saved(day):
+    return snapshot(ROOT,day)
+
+
+@lru_cache(maxsize=512)
+def by_number(day):
+    rows,_,_=saved(day)
+    return {str(int(r["number"])):r for r in rows} if inspect(rows).intact else {}
+
+
 def coverage(day: str) -> str:
     end = date.fromisoformat(day)
     days = [(end - timedelta(days=i)).isoformat() for i in range(29, -1, -1)]
-    history = [d for d in days if (HISTORY_DIR / f"{d}.csv").exists()]
-    full = [d for d in days if full_candidate(read_rows(ALL_DATA_DIR / f"{d}.csv"))]
+    history = [d for d in days if by_number(d)]
+    full = [d for d in days if saved(d)[1]]
     missing = [d for d in days if d not in history]
     missing_full = [d for d in days if d not in full]
     return (f'<p class="meta">過去30日：履歴 {len(history)}/30日・差枚が揃う保存CSV {len(full)}/30日。'
@@ -171,25 +183,12 @@ def build_number_monthly_totals(rows_by_day: dict[str, list[dict[str, str]]], th
 
 def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_days: set[str], report_urls_by_day: dict[str, str]) -> str:
     """Calendar-month totals per physical machine number, ignoring model changes."""
-    archive = ROOT / "monthly_history"
     monthly_dir = SITE_DIR / "monthly"
     monthly_dir.mkdir(parents=True, exist_ok=True)
     # Keep incomplete observations separate, including positive-only legacy files.
     observed = {day:list(rows) for day,rows in rows_by_day.items()}
     complete_days = set(full_data_days)
     source_links = dict(report_urls_by_day)
-    for path in sorted(archive.glob("????-??-??.csv")):
-        if path.stem in complete_days and full_candidate(read_rows(ALL_DATA_DIR/f"{path.stem}.csv")):
-            continue
-        rows = read_rows(path)
-        if not rows:
-            continue
-        observed[path.stem] = rows
-        urls = {row.get("report_url", "") for row in rows}
-        if len(urls) == 1:
-            source_links[path.stem] = next(iter(urls))
-        if full_candidate(rows,archive=True) and source_url(rows):
-            complete_days.add(path.stem)
     # Every recorded signed value may contribute to a reference total; blanks never become zero.
     verified = {day:rows for day,rows in observed.items() if inspect(rows).intact}
     partial_days = set(observed)-complete_days
@@ -230,6 +229,16 @@ def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_
             if table_rows else '<p class="meta">この月の全台データは未取得です。</p>'
         )
         daily_links = []
+        for offset in range(expected):
+            d = (month_end-timedelta(days=offset)).isoformat()
+            if d not in month_days and d >= "2025-12-26":
+                daily_links.append(f'<span class="meta">{d} 未取得</span>')
+        for d, rows in sorted(month_days.items(),reverse=True):
+            q=inspect(rows)
+            label="保存分" if d in complete_days else "一部"
+            daily_links.append(f'<a href="../all/{d}.html">{d} {label} {q.numeric}/{q.rows}台</a>')
+        daily_list = '<details class="past-data"><summary>日別の取得状況と台別差枚</summary><div class="past-data-list">'+" ".join(daily_links)+'</div></details>'
+        daily_links = []
         for day in sorted(month_days):
             url = source_links.get(day, "")
             parsed = urlsplit(url)
@@ -237,13 +246,13 @@ def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_
                 link = html_lib.escape(urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "kishu=all", "")), quote=True)
                 daily_links.append(f'<a href="{link}">{day}</a>')
         citations = '<details class="past-data"><summary>取得元の日別データ</summary><div class="past-data-list">' + " ".join(daily_links) + '</div></details>' if daily_links else ""
-        body = f"""<header><div class="wrap"><h1>アイランド足利店｜月間累計差枚</h1><p>{pretty}</p></div></header><main><nav><a class="back" href="../index.html#monthly-data">← 月別一覧へ戻る</a></nav><section class="panel"><h2>{pretty}</h2><p class="meta">{status}・差枚が揃う保存日 {acquired}/{expected}日。元件数未照合の保存CSVを含みます。{closed_note} {partial_note} {value_coverage}。未取得日は0枚にしません。欠損がある台の合計は参考値であり、正確な月間累計ではありません。機種の変更に関係なく、同じ台番号の差枚を合計します。ジャグラー・沖ドキの日別データは除外しています。</p>{citations}<div class="machine-groups">{contents}</div></section></main><footer>データ元：みんレポ</footer>"""
+        body = f"""<header><div class="wrap"><h1>アイランド足利店｜月間累計差枚</h1><p>{pretty}</p></div></header><main><nav><a class="back" href="../index.html#monthly-data">← 月別一覧へ戻る</a></nav><section class="panel"><h2>{pretty}</h2><p class="meta">{status}・差枚が揃う保存日 {acquired}/{expected}日。元件数未照合の保存CSVを含みます。{closed_note} {partial_note} {value_coverage}。未取得日は0枚にしません。欠損がある台の合計は参考値であり、正確な月間累計ではありません。機種の変更に関係なく、同じ台番号の差枚を合計します。ジャグラー・沖ドキの日別データは除外しています。</p>{daily_list}{citations}<div class="machine-groups">{contents}</div></section></main><footer>データ元：みんレポ</footer>"""
         (monthly_dir/f"{month}.html").write_text(page(f"{pretty}｜月間累計差枚",body),encoding="utf-8")
         cards.append(f'<a class="report-link" href="monthly/{month}.html"><strong>{pretty}</strong><span>{status}・差枚が揃う保存日 {acquired}/{expected}日<br>{value_coverage}</span></a>')
         cursor = date(cursor.year + (cursor.month==12), cursor.month%12+1, 1)
     summary = audit(ROOT, yesterday)
     (SITE_DIR/"integrity.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    stats = f'<p class="meta">全期間：差枚が揃う保存日 {summary["complete_candidates"]}日（元件数照合済み {summary["source_count_verified"]}日）／不完全 {summary["partial"]}日／全台CSVなし {summary["missing"]}日。 <a href="integrity.json">取得状況の詳細</a></p>'
+    stats = f'<p class="meta">全期間：差枚が揃う保存日 {summary["complete_candidates"]}日（元件数照合済み {summary["source_count_verified"]}日）／不完全 {summary["partial"]}日／保存データなし {summary["missing"]}日。 <a href="integrity.json">取得状況の詳細</a></p>'
     return '<section class="panel" id="monthly-data"><h2>月別累計差枚（2025年12月〜）</h2><p class="meta">月を選ぶと台番号順に差枚合計を確認できます。機種の入替があっても同じ台番号に合算します。未取得月も表示し、データ取得分のみを集計します。</p>'+stats+'<div class="report-list">'+"".join(reversed(cards))+'</div></section>'
 
 
@@ -251,87 +260,33 @@ def build_all_data_pages() -> str:
     """Create daily machine tables and positive-day links from the preserved history CSVs."""
     ALL_DIR.mkdir(parents=True, exist_ok=True)
 
-    # The history directory is the source of truth for positive-day history.
-    # all_machines may be missing a date even when its history CSV is present.
-    rows_by_day: dict[str, list[dict[str, str]]] = {}
-    positive_history: dict[tuple[str, str], dict[str, int]] = {}
-    full_data_days: set[str] = set()
-    report_urls_by_day: dict[str, str] = {}
-
-    for path in sorted(HISTORY_DIR.glob("????-??-??.csv")):
-        day = path.stem
-        rows: list[dict[str, str]] = []
-        with path.open(newline="", encoding="utf-8-sig") as f:
-            for item in csv.DictReader(f):
-                try:
-                    machine = item["machine"].strip()
-                    number = str(int(item["number"]))
-                    diff = int(item["diff"])
-                except (KeyError, ValueError, TypeError):
-                    continue
-                if not machine:
-                    continue
-                rows.append({"machine": machine, "number": number, "diff": str(diff)})
-                if diff > 0:
-                    positive_history.setdefault((machine, number), {})[day] = diff
+    saved.cache_clear()
+    by_number.cache_clear()
+    rows_by_day, positive_history, report_urls_by_day = {}, {}, {}
+    full_data_days = set()
+    dates = {p.stem for folder in (HISTORY_DIR, ALL_DATA_DIR, ROOT / "monthly_history")
+             for p in folder.glob("????-??-??.csv")}
+    for day in sorted(dates):
+        rows, complete, _ = saved(day)
+        if not inspect(rows).intact:
+            continue
         rows_by_day[day] = rows
-
-    # Prefer the full daily table when it exists; older preserved history files
-    # can contain positive rows only, but remain valid for positive-day tracking.
-    for path in sorted(ALL_DATA_DIR.glob("????-??-??.csv")):
-        day = path.stem
-        rows: list[dict[str, str]] = []
-        with path.open(newline="", encoding="utf-8-sig") as f:
-            for item in csv.DictReader(f):
-                if item.get("report_url"):
-                    report_urls_by_day[day] = item["report_url"].strip()
-                try:
-                    machine = item.get("machine", "").strip()
-                    number = str(int(item["number"]))
-                    diff = int(item["diff"])
-                except (KeyError, ValueError, TypeError):
-                    continue
-                if not machine:
-                    continue
-                rows.append({"machine": machine, "number": number, "diff": str(diff)})
-        if rows:
-            rows_by_day[day] = rows
-            if full_candidate(read_rows(path)) and source_url(read_rows(path)):
-                full_data_days.add(day)
-
-    # Prefer an archival repair for existing/recent dates without full daily CSV.
-    # Historical months remain available through their monthly/source links.
-    recent=(datetime.now(timezone(timedelta(hours=9))).date()-timedelta(days=30)).isoformat()
-    for path in sorted((ROOT/"monthly_history").glob("????-??-??.csv")):
-        day=path.stem
-        if day in full_data_days or (day not in rows_by_day and day<recent):
-            continue
-        archive_rows=read_rows(path)
-        q=inspect(archive_rows)
-        if not q.intact or not source_url(archive_rows):
-            continue
-        current=inspect(rows_by_day.get(day,[]))
-        if not current.keys.issubset(q.keys):
-            continue  # conflicting or missing observations require manual review
-        rows_by_day[day]=[{"machine":m,"number":str(n),"diff":str(d)} for m,n,d in sorted(q.keys)]
-        report_urls_by_day[day]=source_url(archive_rows)
-        if full_candidate(archive_rows,archive=True):
+        if complete:
             full_data_days.add(day)
-    positive_history={}
-    for day,rows in rows_by_day.items():
+        report_urls_by_day[day] = source_url(rows) or ""
         for row in rows:
-            diff=int(row["diff"])
-            if diff>0:
-                positive_history.setdefault((row["machine"],row["number"]),{})[day]=diff
+            if row["diff"] and int(row["diff"])>0:
+                positive_history.setdefault((row["machine"],row["number"]),{})[day]=int(row["diff"])
 
     monthly_section = build_monthly_pages(rows_by_day, full_data_days, report_urls_by_day)
     diff_history = build_diff_history(rows_by_day)
     cards = []
     for day, rows in sorted(rows_by_day.items(), reverse=True):
         pretty = date.fromisoformat(day).strftime("%Y年%-m月%-d日")
+        numeric = sum(r["diff"] not in ("", None) for r in rows)
         cards.append((day,
             f'<a class="report-link" href="all/{day}.html"><strong>{pretty}</strong>'
-            f'<span>取得 {len(rows)}台 ／ {"差枚一覧" if day in full_data_days else "一部データ"}を見る →</span></a>'
+            f'<span>差枚取得 {numeric}/{len(rows)}台 ／ {"差枚一覧" if day in full_data_days else "一部データ"}を見る →</span></a>'
         ))
         start = (date.fromisoformat(day) - timedelta(days=29)).isoformat()
         machine_groups: dict[str, list[dict[str, str]]] = {}
@@ -354,8 +309,8 @@ def build_all_data_pages() -> str:
                         link = f'<a href="{html_lib.escape(href, quote=True)}">{label}　+{diff:,}枚</a>'
                         links.append(link)
                         past_months.setdefault(hist_day[:7], []).append(link)
-                diff = int(row["diff"])
-                diff_text = f"{diff:+,}枚" if diff else "0枚"
+                diff = int(row["diff"]) if row["diff"] not in ("", None) else None
+                diff_text = "未取得" if diff is None else (f"{diff:+,}枚" if diff else "0枚")
                 total, known_days = rolling_diff(diff_history.get(key, {}), day)
                 total_text = (f"{total:+,}枚" if total else "0枚") if known_days else "—"
                 day_text = f"{known_days}/30日" if known_days == 30 else f"取得分 {known_days}/30日"
@@ -374,7 +329,7 @@ def build_all_data_pages() -> str:
                 table_rows.append(
                     f'<tr id="machine-{html_lib.escape(row["number"], quote=True)}">'
                     f'<td>{html_lib.escape(row["number"])}番台</td>'
-                    f'<td class="{diff_class(diff)}">{diff_text}</td>'
+                    f'<td class="{diff_class(diff if diff is not None else 0)}">{diff_text}</td>'
                     f'<td class="{diff_class(total)}">{total_text}<span class="diff-days">{day_text}</span></td>'
                     f'<td>{past_data}</td>'
                     "</tr>"
@@ -389,7 +344,7 @@ def build_all_data_pages() -> str:
         if day not in full_data_days:
             archive_note = (
                 '<p class="meta">※この日は全台データの完全性が確認できていません。'
-                '保存されている差枚のみ表示し、未取得分は0枚にしません。</p>'
+                f'保存台のうち差枚取得 {numeric}/{len(rows)}台。未取得分は0枚にしません。</p>'
             )
         body = f"""<header><div class="wrap"><h1>アイランド足利店｜全台差枚データ</h1><p>{pretty}</p></div></header>
 <main><nav><a class="back" href="../index.html">← 日付一覧へ戻る</a> <a class="back" href="../monthly/{day[:7]}.html">この月の累計差枚</a></nav>
@@ -435,39 +390,10 @@ def enrich_report_history(raw: str, report_day: str) -> str:
         links: list[str] = []
         for offset in range(30):
             day = (start_day + timedelta(days=offset)).isoformat()
-            history_path = ROOT / "history" / f"{day}.csv"
-            if not history_path.exists():
+            item = by_number(day).get(number)
+            if not item or item["machine"] != current_machine or not item["diff"] or int(item["diff"]) <= 0:
                 continue
-
-            # A row's history must belong to this exact model AND machine number.
-            # Do not substitute another unit of the same model: that sends users
-            # to a different machine when they click a positive-day link.
-            is_positive = False
-            with history_path.open(newline="", encoding="utf-8-sig") as f:
-                for item in csv.DictReader(f):
-                    if (
-                        item.get("machine") == current_machine
-                        and str(item.get("number", "")).strip() == number
-                    ):
-                        try:
-                            is_positive = int(item.get("diff", "0")) > 0
-                        except (TypeError, ValueError):
-                            is_positive = False
-                        break
-            if not is_positive:
-                continue
-
-            all_path = ALL_DATA_DIR / f"{day}.csv"
-            report_url = ""
-            if all_path.exists():
-                with all_path.open(newline="", encoding="utf-8-sig") as f:
-                    for item in csv.DictReader(f):
-                        if (
-                            item.get("machine") == current_machine
-                            and str(item.get("number", "")).strip() == number
-                        ):
-                            report_url = item.get("report_url", "").strip()
-                            break
+            report_url = item.get("report_url") or ""
             label = f'{date.fromisoformat(day).strftime("%-m/%-d")}（{number}番台）'
             href = machine_url(report_url, number)
             if href:

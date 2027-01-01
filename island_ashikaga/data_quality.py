@@ -137,29 +137,67 @@ def regenerate_reports(root=ROOT):
                 created.append(path.stem)
     return created
 
+def snapshot(root, day):
+    """Use the same signed observations for the audit, daily pages and monthly totals."""
+    full, archive, hist = (read_rows(root/folder/f"{day}.csv")
+                           for folder in ("all_machines", "monthly_history", "history"))
+    daily_complete = full_candidate(full) and bool(source_url(full))
+    rows = full if daily_complete else archive or full or hist
+    if not rows:
+        return [], False, 0
+    complete = daily_complete or bool(archive and full_candidate(archive, archive=True) and source_url(archive))
+    if not inspect(rows).intact:
+        return rows, False, 0
+    # A history-only file is a partial list. It cannot prove an all-machine count.
+    by_number = {int(r["number"]):dict(r) for r in rows}
+    conflicts = set()
+    for other in (full, archive, hist):
+        if other is rows or not other:
+            continue
+        if not inspect(other).intact:
+            conflicts.add("invalid")
+            continue
+        for r in other:
+            n = int(r["number"])
+            old = by_number.get(n)
+            if old is None or old["machine"] != r["machine"] or (
+                old.get("report_url") and r.get("report_url") and old["report_url"] != r["report_url"]):
+                conflicts.add(n)
+                continue
+            if r.get("diff") in ("",None):
+                continue
+            if old.get("diff") in ("",None):
+                old["diff"] = r["diff"]
+            elif int(old["diff"]) != int(r["diff"]):
+                conflicts.add(n)
+    for n in conflicts:
+        if n in by_number:
+            by_number[n]["diff"] = ""
+    return list(by_number.values()), complete and not conflicts, len(conflicts)
+
+
 def audit(root=ROOT, end=None):
     end = end or datetime.now(JST).date()-timedelta(days=1)
     result = {"start":START.isoformat(), "end":end.isoformat(), "complete_candidates":0,
               "source_count_verified":0, "partial":0,"missing":0,"records":0,"numeric":0,
-              "missing_values":0,"recent_incomplete":[],"days":{}}
+              "missing_values":0,"conflicts":0,"positive":0,"negative":0,"zero":0,"recent_incomplete":[],"days":{}}
     for i in range(max(0,(end-START).days+1)):
         day = (START+timedelta(days=i)).isoformat()
-        full = read_rows(root/"all_machines"/f"{day}.csv")
-        archived = read_rows(root/"monthly_history"/f"{day}.csv")
-        if full_candidate(full) and source_url(full):
-            rows, folder = full, "all_machines"
-        elif archived:
-            rows, folder = archived, "monthly_history"
-        else:
-            rows, folder = full, "all_machines"
+        rows, complete, conflicts = snapshot(root, day)
         q = inspect(rows)
-        status = "complete_candidate" if full_candidate(rows, archive=folder=="monthly_history") and source_url(rows) else ("partial" if rows else "missing")
+        status = "complete_candidate" if complete else ("partial" if rows else "missing")
         result[{"complete_candidate":"complete_candidates","partial":"partial","missing":"missing"}[status]] += 1
         result["source_count_verified"] += bool(q.source_count_verified and source_url(rows))
         result["records"] += q.rows
         result["numeric"] += q.numeric
         result["missing_values"] += q.rows-q.numeric
-        result["days"][day] = {"status":status,"rows":q.rows,"numeric":q.numeric,"negative":q.negative,"source_count_verified":bool(q.source_count_verified and source_url(rows)),"invalid":q.invalid,"duplicates":q.duplicates}
+        positive = sum(v>0 for _,_,v in q.keys)
+        zero = sum(v==0 for _,_,v in q.keys)
+        result["positive"] += positive
+        result["negative"] += q.negative
+        result["zero"] += zero
+        result["conflicts"] += conflicts
+        result["days"][day] = {"conflicts":conflicts,"positive":positive,"zero":zero,"missing_values":q.rows-q.numeric,"status":status,"rows":q.rows,"numeric":q.numeric,"negative":q.negative,"source_count_verified":bool(q.source_count_verified and source_url(rows)),"invalid":q.invalid,"duplicates":q.duplicates}
         if i >= (end-START).days-29 and not day_complete(root,day):
             result["recent_incomplete"].append(day)
     return result

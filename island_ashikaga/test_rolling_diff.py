@@ -164,6 +164,16 @@ class ReconciliationTests(unittest.TestCase):
             rows,full,conflicts=snapshot(root,d)
             self.assertEqual((rows[1]["diff"],full,conflicts),("",False,1))
 
+    def test_incomplete_report_still_lists_positive_rows(self):
+        from build_site import positive_report
+        rows = [{"machine":"A","number":str(n),"diff":v}
+                for n,v in enumerate(["", "0", "-10", "1250", "25"], 321)]
+        result = positive_report("2026-12-31",rows)
+        self.assertEqual(result.count("番台"),2)
+        self.assertIn("324番台 +1,250枚",result)
+        self.assertIn("325番台 +25枚",result)
+        self.assertNotIn("323番台",result)
+
     def test_saved_source_precedes_ranking_request(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory

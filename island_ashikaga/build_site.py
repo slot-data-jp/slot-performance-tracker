@@ -403,7 +403,7 @@ def enrich_report_history(raw: str, report_day: str) -> str:
         for offset in range(30):
             day = (start_day + timedelta(days=offset)).isoformat()
             item = by_number(day).get(number)
-            if not item or item["machine"] != current_machine or not item["diff"] or int(item["diff"]) <= 0:
+            if not item or item["machine"] != html_lib.unescape(current_machine) or not item["diff"] or int(item["diff"]) <= 0:
                 continue
             report_url = item.get("report_url") or ""
             label = f'{date.fromisoformat(day).strftime("%-m/%-d")}（{number}番台）'
@@ -492,25 +492,57 @@ def osumitsuki_section(records: dict[str, list[dict]], day: str | None = None) -
             + content + '</section>')
 
 
+def positive_report(day, rows):
+    """Render known positives in memory. A partial report must not stop collection retries."""
+    groups = {}
+    for row in rows:
+        if row.get("diff") not in ("", None) and int(row["diff"]) > 0:
+            groups.setdefault(row["machine"], []).append((int(row["diff"]),int(row["number"])))
+    lines = []
+    for machine, units in sorted(groups.items(), key=lambda pair:(-max(pair[1])[0],pair[0])):
+        lines.extend([f"## {html_lib.escape(machine)}", ""])
+        for value, number in sorted(units, key=lambda x:(-x[0],x[1])):
+            lines.append(f"- {number}番台 +{value:,}枚　（過去30日で0回プラス差枚 ）")
+        lines.append("")
+    if not groups:
+        lines.append("取得した差枚の中にプラス台はありません。")
+    return "\n".join(lines)
+
+
 def main() -> None:
     all_data_section = build_all_data_pages()
     osumitsuki = read_osumitsuki()
     archive_section = osumitsuki_section(osumitsuki)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    reports = sorted(REPORT_DIR.glob("????-??-??.md"), reverse=True)
+    reports = {p.stem:p for p in REPORT_DIR.glob("????-??-??.md")}
+    days = set(reports) | {path.stem for folder in (ALL_DATA_DIR,HISTORY_DIR,ROOT/"monthly_history")
+                            for path in folder.glob("????-??-??.csv") if by_number(path.stem)}
     cards = []
-    for path in reports:
-        day = path.stem
+    for day in sorted(days,reverse=True):
+        path = reports.get(day)
+        rows, complete, conflicts = saved(day)
+        quality = inspect(rows)
+        partial = not complete or bool(conflicts)
+        status = f"一部取得・差枚 {quality.numeric}/{quality.rows}台" if partial else "保存分"
+        note = ""
+        if partial:
+            note = (f'<p class="meta"><strong>{status}</strong>。確認できたプラス台のみ掲載。'
+                    '未取得の差枚は集計に含みません。過去30日のプラス回数も取得分のみです。</p>')
+        if quality.intact:
+            note += f'<p><a class="back" href="../all/{day}.html">全台差枚と未取得の台を確認 →</a></p>' 
         try:
             pretty = date.fromisoformat(day).strftime("%Y年%-m月%-d日")
         except ValueError:
             pretty = day
-        raw = path.read_text(encoding="utf-8")
+        raw = path.read_text(encoding="utf-8") if path else positive_report(day,rows)
         raw = enrich_report_history(raw, day)
         # Persist the recalculated 30-day counts and fallback links so the
         # source Markdown cannot remain stale after historical backfills.
-        path.write_text(raw, encoding="utf-8")
+        if path:
+            path.write_text(raw, encoding="utf-8")
         positive_count = len(re.findall(r"(?m)^- .*?番台\s+[+＋]?\d[\d,]*枚", raw))
+        if not path and positive_count != sum(v>0 for _,_,v in quality.keys):
+            raise ValueError(f"Positive count mismatch: {day}")
         html = markdown.markdown(raw, extensions=["tables", "sane_lists"])
         # 台番号・差枚・過去30日の回数を分け、履歴日付を押しやすいチップ表示にする
         machine_row = re.compile(
@@ -553,16 +585,19 @@ def main() -> None:
                 f'<div class="history-links">{dates}</div></li>'
             )
         html = machine_row.sub(render_machine, html)
+        if not path and html.count('class="machine-summary"') != positive_count:
+            raise ValueError(f"Rendered positive rows missing: {day}")
         report_body = f"""<header><div class="wrap"><h1>アイランド足利店</h1><p>差枚プラス台レポート</p></div></header>
 <main><nav><a class="back" href="../index.html">← 日付一覧へ戻る</a></nav>
-<section class="panel"><div class="meta">{pretty}</div>{coverage(day)}<article>{html}</article></section>{osumitsuki_section(osumitsuki, day)}</main>
+<section class="panel"><div class="meta">{pretty}　確認済みプラス {positive_count}台</div>{note}{coverage(day)}<article>{html}</article></section>{osumitsuki_section(osumitsuki, day)}</main>
 <footer>データ出典・グラフは各リンク先をご確認ください。</footer>"""
         (REPORTS_DIR / f"{day}.html").write_text(page(f"{pretty}｜アイランド足利店", report_body), encoding="utf-8")
-        cards.append((day, f'<a class="report-link" href="reports/{day}.html"><strong>{pretty}</strong><span>プラス台 {positive_count}台 ／ レポートを見る →</span></a>'))
+        cards.append((day, f'<a class="report-link" href="reports/{day}.html"><strong>{pretty}</strong><span>プラス {positive_count}台 ／ {status} →</span></a>'))
 
+    print(f"Published {len(cards)} reports, latest {cards[0][0] if cards else 'none'}")
     cards_html = monthly_archive(cards, empty="レポートはまだありません。")
     body = f"""<header><div class="wrap"><h1>アイランド足利店｜差枚データ</h1><p>日付ごとの差枚プラス台レポート</p></div></header>
-<main><nav class="quick-nav"><a href="#reports">レポート一覧</a><a href="#osumitsuki">店長のお墨付き</a><a href="#all-data">全台データ</a><a href="#monthly-data">月別累計差枚</a></nav><section class="panel" id="reports"><h2>レポート一覧</h2><p class="meta">日付を選ぶと、その日の機種別・台番号別の結果と過去30日のプラス履歴を確認できます。</p>
+<main><nav class="quick-nav"><a href="#reports">レポート一覧</a><a href="#osumitsuki">店長のお墨付き</a><a href="#all-data">全台データ</a><a href="#monthly-data">月別累計差枚</a></nav><section class="panel" id="reports"><h2>レポート一覧</h2><p class="meta">一部取得の日も、確認できたプラス台を掲載しています。分母は保存済みの台数です。</p>
 {coverage((datetime.now(timezone(timedelta(hours=9))).date() - timedelta(days=1)).isoformat())}{cards_html}</section>
 {archive_section}
 {all_data_section}

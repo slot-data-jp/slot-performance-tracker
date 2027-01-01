@@ -224,6 +224,18 @@ def build_monthly_pages(rows_by_day: dict[str, list[dict[str, str]]], full_data_
             label = '<span class="diff-days">参考値・欠損あり</span>' if count and (count < expected or acquired < expected or partial_count) else ""
             color = diff_class(total) if count == expected and acquired == expected and not partial_count else "diff-zero"
             table_rows.append(f'<tr id="monthly-number-{number}"><td>{number}番台</td><td class="{color}">{diff_text}{label}</td><td>{count}/{expected}日</td></tr>')
+        # Reconcile each rendered number with its individual signed daily rows.
+        calculated = {}
+        for rows in month_days.values():
+            if not inspect(rows).intact:
+                continue
+            for row in rows:
+                if row.get("diff") not in ("",None):
+                    calculated.setdefault(str(int(row["number"])), []).append(int(row["diff"]))
+        expected_totals = {n:(sum(v),len(v)) for n,v in calculated.items()}
+        if totals != expected_totals or sum(v[1] for v in totals.values()) != known_records:
+            raise ValueError(f"Monthly count or signed total mismatch for {month}")
+        print(f"Reconciled {month}: {len(totals)} numbers, {known_records} signed rows")
         contents = (
             f'<div class="machine-group"><div class="machine-group-content"><table><thead><tr><th>台番号</th><th>月間累計差枚</th><th>取得日数</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div></div>'
             if table_rows else '<p class="meta">この月の全台データは未取得です。</p>'

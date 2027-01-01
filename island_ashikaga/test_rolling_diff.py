@@ -164,6 +164,24 @@ class ReconciliationTests(unittest.TestCase):
             rows,full,conflicts=snapshot(root,d)
             self.assertEqual((rows[1]["diff"],full,conflicts),("",False,1))
 
+    def test_saved_source_precedes_ranking_request(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from collect_monthly_history import report_url
+        with TemporaryDirectory() as tmp, patch("collect_monthly_history.ROOT",Path(tmp)), patch("collect_monthly_history.fetch") as net:
+            day = "2026-12-29"
+            path = Path(tmp)/"monthly_history"/f"{day}.csv"
+            path.parent.mkdir()
+            path.write_text("report_url\nhttps://min-repo.com/3557309/\n")
+            self.assertEqual(report_url(None,day),"https://min-repo.com/3557309/")
+            path = Path(tmp)/"all_machines"/path.name
+            path.parent.mkdir()
+            path.write_text("report_url\nhttps://min-repo.com/123/\n")
+            with self.assertRaises(ValueError):
+                report_url(None,day)
+            net.assert_not_called()
+
     def test_verified_ordered_page(self):
         from bs4 import BeautifulSoup
         from unittest.mock import patch

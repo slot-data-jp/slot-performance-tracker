@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, parse_qs
 import requests
 from bs4 import BeautifulSoup
-from data_quality import archive_complete, full_candidate, inspect, read_rows
+from data_quality import archive_complete, full_candidate, inspect, read_rows, source_url
 
 ROOT = Path(__file__).resolve().parent
 ARCHIVE = ROOT / "monthly_history"
@@ -105,6 +105,15 @@ def valid_heading(soup, day):
                for p in (d,d+timedelta(days=1)))
 
 def report_url(session, day):
+    # Avoid rediscovering a known report through a separate ranking request.
+    # The caller still verifies the hall, date and row count on the fetched pages.
+    prior = {source_url(read_rows(ROOT / folder / f"{day}.csv"))
+             for folder in ("all_machines","monthly_history")}
+    prior.discard(None)
+    if len(prior) > 1:
+        raise ValueError(f"Conflicting saved source URLs for {day}")
+    if prior:
+        return prior.pop()
     if day in KNOWN:
         return KNOWN[day]
     url=f"https://min-repo.com/ranking/?chihou=%E6%A0%83%E6%9C%A8%E7%9C%8C&date={day}"

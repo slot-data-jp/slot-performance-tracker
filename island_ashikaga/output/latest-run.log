@@ -1,5 +1,5 @@
-ERROR: Partial public report saved: 2026-12-31 155/322 signed values
-Number-order data 2026-12-31: +0
+ERROR: Partial public report saved: 2027-01-01 124/322 signed values
+Number-order data 2027-01-01: +0
 Traceback (most recent call last):
   File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 1020, in <module>
     main()
@@ -11,18 +11,18 @@ Traceback (most recent call last):
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 451, in collect_verified_report
     raise ValueError(f"Partial public report saved: {target_date} {inspect(rows).numeric}/{len(rows)} signed values")
-ValueError: Partial public report saved: 2026-12-31 155/322 signed values
+ValueError: Partial public report saved: 2027-01-01 124/322 signed values
 Locally restored missing reports: []
-Backfill queue: ['2026-12-29', '2026-12-30', '2026-12-26']
-Unit history https://min-repo.com/3560863/?num=506: No unit history table
-Unit history https://min-repo.com/3560863/?num=630: No unit history table
-Unit history https://min-repo.com/3560863/?num=332: No unit history table
-Unit history https://min-repo.com/3560863/?num=346: No unit history table
-Unit history https://min-repo.com/3560863/?num=356: No unit history table
-Number-order data 2026-12-29: +0
-Pending 2026-12-29 Partial public report saved: 2026-12-29 208/322 signed values
-Number-order data 2026-12-30: +0
-Pending 2026-12-30 Partial public report saved: 2026-12-30 133/322 signed values
-Number-order data 2026-12-26: +0
-Pending 2026-12-26 Partial public report saved: 2026-12-26 155/322 signed values
-Recent days still incomplete: ['2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']
+Backfill queue: ['2026-12-31', '2026-12-27', '2026-12-28']
+Unit history https://min-repo.com/3562887/?num=379: No unit history table
+Unit history https://min-repo.com/3562887/?num=396: No unit history table
+Unit history https://min-repo.com/3562887/?num=402: No unit history table
+Unit history https://min-repo.com/3562887/?num=404: No unit history table
+Unit history https://min-repo.com/3562887/?num=428: No unit history table
+Number-order data 2026-12-31: +0
+Pending 2026-12-31 Partial public report saved: 2026-12-31 155/322 signed values
+Number-order data 2026-12-27: +0
+Pending 2026-12-27 Partial public report saved: 2026-12-27 137/322 signed values
+Number-order data 2026-12-28: +0
+Pending 2026-12-28 Partial public report saved: 2026-12-28 111/322 signed values
+Recent days still incomplete: ['2027-01-01', '2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']

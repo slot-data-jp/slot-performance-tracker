@@ -1,5 +1,5 @@
-ERROR: Partial public report saved: 2027-01-01 124/322 signed values
-Number-order data 2027-01-01: +0
+ERROR: Partial public report saved: 2027-01-02 102/322 signed values
+Number-order data 2027-01-02: +0
 Traceback (most recent call last):
   File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 1020, in <module>
     main()
@@ -11,18 +11,18 @@ Traceback (most recent call last):
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/runner/work/slot-performance-tracker/slot-performance-tracker/island_ashikaga/main.py", line 451, in collect_verified_report
     raise ValueError(f"Partial public report saved: {target_date} {inspect(rows).numeric}/{len(rows)} signed values")
-ValueError: Partial public report saved: 2027-01-01 124/322 signed values
+ValueError: Partial public report saved: 2027-01-02 102/322 signed values
 Locally restored missing reports: []
-Backfill queue: ['2026-12-31', '2026-12-28', '2026-12-29']
-Unit history https://min-repo.com/3562887/?num=498: No unit history table
-Unit history https://min-repo.com/3562887/?num=501: No unit history table
-Unit history https://min-repo.com/3562887/?num=531: No unit history table
-Unit history https://min-repo.com/3562887/?num=536: No unit history table
-Unit history https://min-repo.com/3562887/?num=540: No unit history table
+Backfill queue: ['2027-01-01', '2026-12-30', '2026-12-31']
+Unit history https://min-repo.com/3564837/?num=544: No unit history table
+Unit history https://min-repo.com/3564837/?num=548: No unit history table
+Unit history https://min-repo.com/3564837/?num=550: No unit history table
+Unit history https://min-repo.com/3564837/?num=556: No unit history table
+Unit history https://min-repo.com/3564837/?num=578: No unit history table
+Number-order data 2027-01-01: +0
+Pending 2027-01-01 Partial public report saved: 2027-01-01 124/322 signed values
+Number-order data 2026-12-30: +0
+Pending 2026-12-30 Partial public report saved: 2026-12-30 133/322 signed values
 Number-order data 2026-12-31: +0
 Pending 2026-12-31 Partial public report saved: 2026-12-31 155/322 signed values
-Number-order data 2026-12-28: +0
-Pending 2026-12-28 Partial public report saved: 2026-12-28 111/322 signed values
-Number-order data 2026-12-29: +0
-Pending 2026-12-29 Partial public report saved: 2026-12-29 208/322 signed values
-Recent days still incomplete: ['2027-01-01', '2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']
+Recent days still incomplete: ['2027-01-02', '2027-01-01', '2026-12-31', '2026-12-30', '2026-12-29', '2026-12-28', '2026-12-27', '2026-12-26']
